@@ -584,6 +584,17 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
 @media (min-width:760px){.foot{grid-template-columns:1.4fr 1fr 1fr}}
 .foot h3{font-size:1.1rem;color:var(--ink);margin-bottom:8px}
 .foot ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+
+/* ---- vídeo do semestre ---- */
+.video-grid{display:grid;gap:28px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+@media (max-width:860px){.video-grid{grid-template-columns:1fr}}
+.video-main video,.video-side video{width:100%;display:block;border-radius:var(--radius-m);background:#120b08;box-shadow:0 18px 40px -18px rgba(43,27,22,.55)}
+.video-main figcaption,.video-side figcaption{margin-top:12px;color:var(--muted);font-size:.95rem}
+.video-side{display:grid;gap:18px}
+.video-main,.video-side figure{margin:0}
+.video-side h3{font-family:var(--serif);font-size:1.25rem;color:var(--ink)}
+.video-cast{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px;padding:0;list-style:none}
+.video-cast li{font-size:.85rem;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
 </style>
 </head>
 <body>
@@ -599,6 +610,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
       Ignis Alert
     </a>
     <nav class="nav" id="nav" aria-label="Seções">
+      <a href="#video">Vídeo</a>
       <a href="#contexto">Contexto</a>
       <a href="#problema">Problema</a>
       <a href="#solucao">Solução</a>
@@ -629,6 +641,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
       <p class="hero-meta">Projeto de Maria de Lurdes Ribeiro, em desenvolvimento no Laboratório de Engenharia de Software Aplicada em Negócios I.</p>
       <div class="actions">
         <a class="btn btn-primary" href="#evolucao">Acompanhar a evolução</a>
+        <a class="btn btn-ghost" href="#video">Assistir ao curta</a>
         <a class="btn btn-ghost" href="#solucao">Entender a solução</a>
       </div>
     </div>
@@ -712,6 +725,42 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
   <span>Triagem por IA</span><span>Validação humana</span><span>Registro auditável</span><span>Mapa operacional</span><span>Quatro públicos</span><span>Indício, não certeza</span><span>Decisão de quem responde</span>
   <span>Triagem por IA</span><span>Validação humana</span><span>Registro auditável</span><span>Mapa operacional</span><span>Quatro públicos</span><span>Indício, não certeza</span><span>Decisão de quem responde</span>
 </div></div>
+
+<!-- VÍDEO -->
+<section class="section" id="video">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">Vídeo</p>
+      <h2>Do cheiro de fumaça à decisão de quem responde</h2>
+      <p class="lead">Um curta em estilo LEGO mostra o problema que o Ignis Alert quer encurtar: o tempo entre alguém ver a fumaça e a equipe certa agir. Seu Ademir sente o cheiro de queimado, a guarda Rosa confirma o foco, a Célia, da Defesa Civil, aciona o quartel e o Sargento Vitor sai com a equipe.</p>
+    </div>
+    <div class="video-grid">
+      <figure class="video-main">
+        <video controls playsinline preload="metadata" poster="video/curta-lego-capa.jpg" aria-describedby="video-desc">
+          <source src="video/ignis-alert-curta-lego.mp4" type="video/mp4">
+          <track kind="captions" src="video/curta-lego.pt-BR.vtt" srclang="pt-BR" label="Português">
+          Seu navegador não reproduz vídeo. <a href="video/ignis-alert-curta-lego.mp4">Baixe o curta (MP4)</a>.
+        </video>
+        <figcaption id="video-desc">Curta animado, 30 s, falas em português. Legendas opcionais no botão CC do player.</figcaption>
+      </figure>
+      <div class="video-side">
+        <div>
+          <h3>Quem aparece</h3>
+          <ul class="video-cast">
+            <li>Seu Ademir · comunidade</li><li>Rosa · guarda florestal</li><li>Célia · Defesa Civil</li><li>Sargento Vitor · bombeiros</li>
+          </ul>
+        </div>
+        <figure>
+          <h3>Retrospectiva do dataset</h3>
+          <video controls playsinline preload="none" poster="dataset/capa.png" style="margin-top:10px">
+            <source src="dataset/retrospectiva.mp4" type="video/mp4">
+          </video>
+          <figcaption>2 min: como as 1.388 imagens de fogo e sem fogo foram reunidas, revisadas e divididas antes do treino.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- CONTEXTO -->
 <section class="section section-alt" id="contexto">
@@ -1103,7 +1152,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
    Para atualizar o site, normalmente basta mexer nesta parte.
    ===================================================================== */
 
-const ATUALIZADO_EM = "05/11/2026";
+const ATUALIZADO_EM = "23/11/2026";
 
 /* Links do rodapé. Figma e Notion ficam de fora até você decidir
    se quer torná-los públicos. Para incluir, adicione { rotulo, url }. */
