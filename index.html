@@ -641,7 +641,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
       <p class="hero-meta">Projeto de Maria de Lurdes Ribeiro, em desenvolvimento no Laboratório de Engenharia de Software Aplicada em Negócios I.</p>
       <div class="actions">
         <a class="btn btn-primary" href="#evolucao">Acompanhar a evolução</a>
-        <a class="btn btn-ghost" href="#video">Assistir ao curta</a>
+        <a class="btn btn-ghost" href="#video">Assistir ao vídeo do semestre</a>
         <a class="btn btn-ghost" href="#solucao">Entender a solução</a>
       </div>
     </div>
@@ -730,18 +730,17 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
 <section class="section" id="video">
   <div class="wrap">
     <div class="section-head">
-      <p class="kicker">Vídeo</p>
-      <h2>Do cheiro de fumaça à decisão de quem responde</h2>
-      <p class="lead">Um curta em estilo LEGO mostra o problema que o Ignis Alert quer encurtar: o tempo entre alguém ver a fumaça e a equipe certa agir. Seu Ademir sente o cheiro de queimado, a guarda Rosa confirma o foco, a Célia, da Defesa Civil, aciona o quartel e o Sargento Vitor sai com a equipe.</p>
+      <p class="kicker">Vídeo do semestre</p>
+      <h2>O semestre do Ignis Alert, em menos de 3 minutos</h2>
+      <p class="lead">Um stop motion em estilo LEGO conta o que foi feito de agosto a novembro, pelos olhos de quem vai usar o aplicativo. Seu Ademir sente cheiro de queimado. A guarda Rosa pergunta de onde vieram as fotos que deram 98% de acurácia, e a pergunta muda o rumo do projeto. A Célia, da Defesa Civil, decide recomeçar com um dataset conferido imagem por imagem. O Sargento Vitor ajuda a escolher a rede que vai para o celular.</p>
     </div>
     <div class="video-grid">
       <figure class="video-main">
-        <video controls playsinline preload="metadata" poster="video/curta-lego-capa.jpg" aria-describedby="video-desc">
-          <source src="video/ignis-alert-curta-lego.mp4" type="video/mp4">
-          <track kind="captions" src="video/curta-lego.pt-BR.vtt" srclang="pt-BR" label="Português">
-          Seu navegador não reproduz vídeo. <a href="video/ignis-alert-curta-lego.mp4">Baixe o curta (MP4)</a>.
+        <video controls playsinline preload="metadata" poster="video/semestre-capa.jpg" aria-describedby="video-desc">
+          <source src="video/ignis-alert-semestre.mp4" type="video/mp4">
+          Seu navegador não reproduz vídeo. <a href="video/ignis-alert-semestre.mp4">Baixe o vídeo (MP4)</a>.
         </video>
-        <figcaption id="video-desc">Curta animado, 30 s, falas em português. Legendas opcionais no botão CC do player.</figcaption>
+        <figcaption id="video-desc">2 min 54 s, com textos na tela e sem narração. As cenas, na ordem: o problema, os quatro públicos, o protótipo, a mudança de rumo de 8 de setembro, a validação dos dados, o recomeço de 16 de outubro, o pipeline do dataset (1.388 imagens), a revisão crítica do protótipo, o teste de atalho e a escolha da EfficientNet-B0. Os números são do <a href="https://github.com/mariadlribeiro/dataset_ignis_alert">repositório do dataset</a>; personagens e cenários foram gerados por IA.</figcaption>
       </figure>
       <div class="video-side">
         <div>
@@ -750,6 +749,14 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
             <li>Seu Ademir · comunidade</li><li>Rosa · guarda florestal</li><li>Célia · Defesa Civil</li><li>Sargento Vitor · bombeiros</li>
           </ul>
         </div>
+        <figure>
+          <h3>Curta do problema</h3>
+          <video controls playsinline preload="none" poster="video/curta-lego-capa.jpg" style="margin-top:10px">
+            <source src="video/ignis-alert-curta-lego.mp4" type="video/mp4">
+            <track kind="captions" src="video/curta-lego.pt-BR.vtt" srclang="pt-BR" label="Português">
+          </video>
+          <figcaption>30 s, com falas: do cheiro de fumaça à equipe na estrada.</figcaption>
+        </figure>
         <figure>
           <h3>Retrospectiva do dataset</h3>
           <video controls playsinline preload="none" poster="dataset/capa.png" style="margin-top:10px">
@@ -1232,6 +1239,11 @@ const DIARIO = [
     data: "05/11/2026", status: "feito", fase: "elaborar",
     titulo: "Site do projeto com protótipo, Working Backwards e KTH",
     texto: "Esta página passou a mostrar as telas do Figma, o resultado da fase Criar, o comunicado de lançamento com FAQ e a primeira medição no KTH Innovation Readiness Level."
+  },
+  {
+    data: "23/11/2026", status: "feito", fase: "elaborar",
+    titulo: "Vídeo do semestre em stop motion",
+    texto: "Um vídeo de 2 min 54 s, em estilo LEGO, conta as entregas e as mudanças de rumo do semestre com os quatro personagens e os números reais do dataset e do treino."
   },
   {
     data: "Próximo", status: "planejado", fase: "experimentar",
