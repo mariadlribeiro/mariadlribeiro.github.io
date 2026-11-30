@@ -732,21 +732,22 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
     <div class="section-head">
       <p class="kicker">Vídeo do semestre</p>
       <h2>O semestre do Ignis Alert, em menos de 3 minutos</h2>
-      <p class="lead">Um stop motion em estilo LEGO conta o que foi feito de agosto a novembro, pelos olhos de quem vai usar o aplicativo. Seu Ademir sente cheiro de queimado. A guarda Rosa pergunta de onde vieram as fotos que deram 98% de acurácia, e a pergunta muda o rumo do projeto. A Célia, da Defesa Civil, decide recomeçar com um dataset conferido imagem por imagem. O Sargento Vitor ajuda a escolher a rede que vai para o celular.</p>
+      <p class="lead">Uma foto com fogo guardada como “sem fogo” muda o rumo do projeto. A guarda Rosa, a IA Ignis, o Sargento Vitor e a Célia, da Defesa Civil, contam como o dataset foi conferido imagem por imagem, o que a rede acertou e onde ela ainda erra.</p>
     </div>
     <div class="video-grid">
       <figure class="video-main">
-        <video controls playsinline preload="metadata" poster="video/semestre-capa.jpg" aria-describedby="video-desc">
-          <source src="video/ignis-alert-semestre.mp4" type="video/mp4">
-          Seu navegador não reproduz vídeo. <a href="video/ignis-alert-semestre.mp4">Baixe o vídeo (MP4)</a>.
+        <video controls playsinline preload="metadata" poster="video/semestre-personagens-capa.jpg" aria-describedby="video-desc">
+          <source src="video/ignis-alert-semestre-personagens.mp4" type="video/mp4">
+          <track kind="captions" src="video/ignis-alert-semestre-personagens.pt-BR.vtt" srclang="pt-BR" label="Português">
+          Seu navegador não reproduz vídeo. <a href="video/ignis-alert-semestre-personagens.mp4">Baixe o vídeo (MP4)</a>.
         </video>
-        <figcaption id="video-desc">2 min 54 s, com textos na tela e sem narração. As cenas, na ordem: o problema, os quatro públicos, o protótipo, a mudança de rumo de 8 de setembro, a validação dos dados, o recomeço de 16 de outubro, o pipeline do dataset (1.388 imagens), a revisão crítica do protótipo, o teste de atalho e a escolha da EfficientNet-B0. Os números são do <a href="https://github.com/mariadlribeiro/dataset_ignis_alert">repositório do dataset</a>; personagens e cenários foram gerados por IA.</figcaption>
+        <figcaption id="video-desc">2 min 25 s, com vozes em português e legendas. As cenas, na ordem: a foto na pasta errada, quem usa o Ignis Alert, os erros das 999 fotos públicas, a regra “antes de ensinar o modelo, conferir cada imagem”, a revisão cega da segunda fonte, as três redes e a EfficientNet-B0 classificando fotos reais do teste, e os limites (pôr do sol e cor). Os números são do <a href="https://github.com/mariadlribeiro/dataset_ignis_alert">repositório do dataset</a>; as fotos são do dataset; personagens gerados por IA e vozes sintéticas.</figcaption>
       </figure>
       <div class="video-side">
         <div>
           <h3>Quem aparece</h3>
           <ul class="video-cast">
-            <li>Seu Ademir · comunidade</li><li>Rosa · guarda florestal</li><li>Célia · Defesa Civil</li><li>Sargento Vitor · bombeiros</li>
+            <li>Rosa · guarda florestal</li><li>Ignis · a IA</li><li>Sargento Vitor · bombeiros</li><li>Célia · Defesa Civil</li><li>Raposa da floresta</li><li>App Ignis Alert</li>
           </ul>
         </div>
         <figure>
@@ -756,6 +757,13 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
             <track kind="captions" src="video/curta-lego.pt-BR.vtt" srclang="pt-BR" label="Português">
           </video>
           <figcaption>30 s, com falas: do cheiro de fumaça à equipe na estrada.</figcaption>
+        </figure>
+        <figure>
+          <h3>Versão LEGO do semestre</h3>
+          <video controls playsinline preload="none" poster="video/semestre-capa.jpg" style="margin-top:10px">
+            <source src="video/ignis-alert-semestre.mp4" type="video/mp4">
+          </video>
+          <figcaption>2 min 54 s, em stop motion, com textos na tela: a primeira versão do vídeo do semestre.</figcaption>
         </figure>
         <figure>
           <h3>Retrospectiva do dataset</h3>
@@ -1244,6 +1252,11 @@ const DIARIO = [
     data: "23/11/2026", status: "feito", fase: "elaborar",
     titulo: "Vídeo do semestre em stop motion",
     texto: "Um vídeo de 2 min 54 s, em estilo LEGO, conta as entregas e as mudanças de rumo do semestre com os quatro personagens e os números reais do dataset e do treino."
+  },
+  {
+    data: "30/11/2026", status: "feito", fase: "elaborar",
+    titulo: "Novo vídeo do semestre, com vozes",
+    texto: "Um vídeo de 2 min 25 s com personagens, vozes em português e legendas: abre com a foto na pasta errada, mostra a revisão do dataset e termina com a EfficientNet-B0 classificando fotos reais do teste e os seus limites."
   },
   {
     data: "Próximo", status: "planejado", fase: "experimentar",
