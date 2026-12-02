@@ -611,6 +611,7 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
     </a>
     <nav class="nav" id="nav" aria-label="Seções">
       <a href="#video">Vídeo</a>
+      <a href="#leas">LEAS</a>
       <a href="#contexto">Contexto</a>
       <a href="#problema">Problema</a>
       <a href="#solucao">Solução</a>
@@ -776,6 +777,43 @@ footer{border-top:1px solid var(--line);padding:48px 0 64px;font-size:.9rem;colo
     </div>
   </div>
 </section>
+
+<section class="section" id="leas">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">LEAS · Laboratório de Engenharia de Artefatos de Software</p>
+      <h2>Avaliar o artefato dos outros e construir o nosso</h2>
+      <p class="lead">Na LEAS, avaliamos com várias LLMs um artefato publicado no SBRC 2026 (Tarefas 7 e 8) e transformamos os experimentos do Ignis Alert num benchmark parametrizável. A principal lição: para uma LLM avaliar um artefato, dar acesso e execução pesa mais do que aumentar o esforço de raciocínio.</p>
+    </div>
+    <div class="video-grid">
+      <figure class="video-main">
+        <video controls playsinline preload="metadata" poster="video/leas-artefatos-capa.jpg" aria-describedby="leas-desc">
+          <source src="video/leas-artefatos.mp4" type="video/mp4">
+          <track kind="captions" src="video/leas-artefatos.pt-BR.vtt" srclang="pt-BR" label="Português">
+          Seu navegador não reproduz vídeo. <a href="video/leas-artefatos.mp4">Baixe o vídeo (MP4)</a>.
+        </video>
+        <figcaption id="leas-desc">2 min 5 s, com vozes em português e legendas. Os números vêm dos repositórios das Tarefas 7 e 8 e do benchmark; personagens gerados por IA e vozes sintéticas.</figcaption>
+      </figure>
+      <div class="video-side">
+        <div>
+          <h3>Tarefa 7</h3>
+          <p>O artefato IoT-ID (SBRC 2026, Salão de Ferramentas) avaliado com o mesmo prompt no Claude, no Grok e no Gemini, nos selos D, F, S e R. As respostas divergiram mais em F e R, que dependem de executar o código.</p>
+        </div>
+        <div>
+          <h3>Tarefa 8</h3>
+          <p>O Claude com esforço padrão e máximo deu os mesmos quatro selos; o máximo achou mais evidências, com 3,6 vezes mais tempo. O ChatGPT não conseguiu clonar o repositório. O código publicado não regenera 3 dos 12 hashes.</p>
+          <p><a href="https://github.com/mariadlribeiro/artefatos-atividade-7/tree/tarefa-8">Relatórios das Tarefas 7 e 8</a></p>
+        </div>
+        <div>
+          <h3>Benchmark parametrizável</h3>
+          <p>Seis campanhas em arquivos de parâmetros. Só trocando a semente, o alarme falso variou de 1 a 5; a EfficientNet-B0 ficou pelo custo.</p>
+          <p><a href="https://github.com/mariadlribeiro/dataset_ignis_alert/tree/main/benchmark">Código e resultados do benchmark</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
 
 <!-- CONTEXTO -->
 <section class="section section-alt" id="contexto">
