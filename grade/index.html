@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monte sua grade · CC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working planner for one student — precise, calm, encouraging, never cute.
+   IDEA: the coordination's printed "matriz curricular" poster, made live — same colour code, same rows.
+   PICTURE: the 9-semester matrix itself, cards tinted by eixo, filled as you pass them.
+   COLOUR and TYPE: deep pampa green band, white paper; the matrix legend's six hues; Archivo + Source Sans 3.
+   LAYOUT: green header with the big total; matrix + sticky detail panel; then "pode cursar agora", CCCGs, ACG/ACE, import. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1512);--paper:light-dark(#f4f6f3,#161e1a);--ink:light-dark(#14201a,#e6eee9);--mute:light-dark(#5b6b62,#9fb0a6);
+--line:light-dark(#d6ddd7,#2c3a33);--band:#0f3d2b;--band2:#14523a;--acc:#f2b705;
+--F:light-dark(#d5ebce,#20402a);--Fk:light-dark(#3f8a35,#7cc56f);
+--T:light-dark(#d6e4f7,#1d2f47);--Tk:light-dark(#3b6fb6,#86b2ef);
+--M:light-dark(#f7d3d3,#47222a);--Mk:light-dark(#c0393b,#f08d8f);
+--C:light-dark(#fbecbd,#463a14);--Ck:light-dark(#b98a06,#f2c94c);
+--P:light-dark(#fde0c4,#4a2e14);--Pk:light-dark(#d07a1e,#f5a960);
+--E:light-dark(#e6dcf0,#32273f);--Ek:light-dark(#8a63ad,#c2a2e4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}h3{font-size:18px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.note{color:var(--mute);font-size:14px}
+.btn{min-height:44px;padding:10px 18px;border-radius:10px;border:1.5px solid currentColor;background:none;font-weight:700;font-family:Archivo,sans-serif;font-size:15px}
+.btn--solid{background:var(--acc);border-color:var(--acc);color:#1d1600}
+.hero{background:var(--band);color:#eef6f1}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.crumb{font-size:14px;opacity:.8;margin:0 0 10px}
+.hero h1{font-size:clamp(36px,5vw,52px)}
+.lead{max-width:60ch;margin:14px 0 20px;opacity:.92}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+.hero .btn{color:#eef6f1}.hero .btn--solid{color:#1d1600}
+.tot{background:var(--band2);border-radius:16px;padding:20px 22px}
+.tot__n{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(40px,6vw,60px);line-height:1;white-space:nowrap}
+.tot__n small{font-size:18px;font-weight:600;opacity:.8}
+.stack{display:flex;height:14px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.14);margin:14px 0 12px}
+.stack span{display:block;height:100%}
+.meters{display:grid;gap:8px;font-size:14px}
+.mrow{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.mrow i{width:12px;height:12px;border-radius:3px}
+.mrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.mrow em{grid-column:2/4;font-style:normal;font-size:13px;opacity:.8;margin-top:-4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:var(--mute);margin:4px 0 18px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
+.sem{display:grid;grid-template-columns:104px repeat(6,minmax(0,1fr));gap:8px;padding:8px;border-radius:12px}
+.sem:nth-child(odd){background:var(--paper)}
+.sem__l{font-family:Archivo,sans-serif;font-weight:700;font-size:15px;align-self:center;line-height:1.2}
+.sem__l small{display:block;font-family:"Source Sans 3",sans-serif;font-weight:400;color:var(--mute);font-size:13px}
+.card{position:relative;min-height:84px;text-align:left;border-radius:10px;padding:9px 10px 8px;border:1.5px solid var(--k);background:var(--c);color:var(--ink);display:flex;flex-direction:column;gap:4px;transition:transform .15s,box-shadow .15s}
+.card__n{font-weight:700;font-size:14px;line-height:1.2;hyphens:auto;overflow-wrap:anywhere}
+.card__m{font-size:13px;color:var(--mute);margin-top:auto;display:flex;justify-content:space-between;gap:6px}
+.card__m b{white-space:nowrap;font-weight:600}
+.card[data-st=pend]{background:var(--bg);border-color:color-mix(in srgb,var(--k) 55%,transparent)}
+.card[data-st=plan]{background:var(--bg);border-style:dashed;border-width:2px}
+.card[data-st=cur]{background:repeating-linear-gradient(135deg,var(--c) 0 8px,var(--bg) 8px 14px);border-width:2px}
+.card[data-st=done]{background:var(--k);border-color:var(--k);color:#fff}
+.card[data-st=done] .card__m{color:rgba(255,255,255,.85)}
+:root[data-theme=dark] .card[data-st=done],.card[data-st=done]{color:light-dark(#fff,#0f1512)}
+.card[data-st=done] .card__m{color:inherit;opacity:.85}
+.card.lock{opacity:.62}
+.card .tag{position:absolute;top:-8px;right:8px;font-size:12px;font-weight:700;padding:1px 7px;border-radius:20px;background:var(--ink);color:var(--bg)}
+.card.sel{box-shadow:0 0 0 3px var(--acc);transform:translateY(-2px)}
+.card.req{box-shadow:0 0 0 3px var(--Mk)}
+.card.des{box-shadow:0 0 0 3px var(--mute)}
+.card.lib{box-shadow:0 0 0 3px var(--Tk)}
+.card--slot{--c:var(--E);--k:var(--Ek)}
+.card--empty{border-style:dashed;background:none;color:var(--mute);align-items:center;justify-content:center;text-align:center;font-weight:600}
+.det{position:sticky;top:16px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px}
+.det h3{font-size:20px;margin:4px 0 6px}
+.det__x{display:none}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
+.seg button{min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.det ul{margin:4px 0 10px;padding-left:18px}.det li{margin:2px 0}
+.kv{font-size:14px;color:var(--mute)}
+.ok{color:var(--Fk);font-weight:700}.bad{color:var(--Mk);font-weight:700}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.box{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;background:var(--paper)}
+.list li .h{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+.list .sub{display:block;font-size:13px;color:var(--mute)}
+.x{width:36px;height:36px;border-radius:8px;border:none;background:none;color:var(--mute);font-size:18px}
+.x:hover{background:var(--line)}
+.chip{font-size:12px;font-weight:700;border-radius:20px;padding:2px 8px;background:var(--line);white-space:nowrap}
+.chip.done{background:var(--Fk);color:#fff}.chip.cur{background:var(--Tk);color:#fff}.chip.plan{background:var(--Ck);color:#1d1600}
+form.row{display:grid;grid-template-columns:minmax(0,1fr) 150px 90px auto;gap:8px;align-items:end;margin-top:12px}
+label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
+input,select,textarea{min-height:44px;font-size:16px;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);width:100%}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0 4px}.bar span{display:block;height:100%}
+.now{display:grid;gap:8px;margin-top:12px}
+.now button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);min-height:48px}
+.now i{width:12px;height:12px;border-radius:3px}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;text-align:center}
+.drop.on{border-color:var(--acc);background:var(--paper)}
+.res{margin-top:12px;font-size:15px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.toast.on{opacity:1}
+dialog{border:none;border-radius:16px;padding:22px;max-width:420px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+html{scroll-padding-top:64px}
+footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
+.ans{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);padding-bottom:clamp(28px,4vw,48px);margin-bottom:clamp(28px,4vw,48px);border-bottom:1px solid var(--line)}
+.ans__q{font-family:Archivo,sans-serif;font-weight:600;font-size:18px;color:var(--mute);margin:0}
+.ans__a{font-family:Archivo,sans-serif;font-weight:800;font-size:clamp(40px,6vw,64px);line-height:1;margin:8px 0 12px;color:var(--Fk)}
+.ans__a.no{color:var(--Mk)}
+.tl{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));margin:18px 0 6px;position:relative}
+.tl::before{content:"";position:absolute;left:8px;right:8px;top:9px;height:3px;background:var(--line)}
+.tl div{position:relative;padding-top:26px;font-size:14px}
+.tl div::before{content:"";position:absolute;top:2px;left:0;width:17px;height:17px;border-radius:50%;background:var(--bg);border:3px solid var(--Fk)}
+.tl div.tnow::before{background:var(--Fk)}.tl div.end::before{background:var(--acc);border-color:var(--acc)}
+.tl b{display:block;font-family:Archivo,sans-serif;font-size:16px}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-family:Archivo,sans-serif;background:var(--paper);border:2px solid var(--line)}
+.steps li.d::before{content:"✓";background:var(--Fk);border-color:var(--Fk);color:#fff}
+.steps li.r::before{border-color:var(--Mk);color:var(--Mk)}
+.steps b{display:block}.steps p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.qf{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-top:8px}.qf label{min-width:150px}
+.qf .cb{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:44px}.qf .cb input{width:22px;min-height:22px}
+.nav{position:sticky;top:0;z-index:12;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:4px;overflow-x:auto;padding:6px max(5vw,16px)}
+.nav a{flex:none;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
+.nav a:hover{background:var(--paper)}
+@media(max-width:860px){.ans{grid-template-columns:minmax(0,1fr)}}
+.fctl{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 18px}.fctl label{min-width:180px}
+.terms{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px}
+.term{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.term--now{background:var(--paper)}
+.term h3{font-size:20px}.term__h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.term__h b{font-family:Archivo,sans-serif;font-size:22px;white-space:nowrap}
+.pi{display:grid;grid-template-columns:10px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:8px 0;border-top:1px solid var(--line)}
+.pi>i{width:10px;height:10px;border-radius:3px;margin-top:6px}
+.pi .h{white-space:nowrap;font-weight:600;font-variant-numeric:tabular-nums}
+.pi small{grid-column:2/4;font-size:13px;color:var(--mute);display:block}
+.pi small.w{color:var(--Mk);font-weight:600}
+.pi select{grid-column:2/4;min-height:36px;padding:4px 8px;font-size:14px;width:auto;justify-self:start}
+.chk{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.chk li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px;border-radius:12px;background:var(--paper)}
+.chk li>span:first-child{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;background:var(--Ck)}
+.chk li.c-ok>span:first-child{background:var(--Fk)}.chk li.c-bad>span:first-child{background:var(--Mk)}
+.chk b{display:block}.chk p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.verdict{display:inline-block;font-size:14px;font-weight:700;border-radius:20px;padding:3px 12px;margin-bottom:10px}
+.verdict.ok{background:var(--Fk);color:#fff}.verdict.bad{background:var(--Mk);color:#fff}
+@media(max-width:860px){.terms{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1100px){.plan{grid-template-columns:minmax(0,1fr)}
+ .det{position:fixed;left:8px;right:8px;bottom:8px;top:auto;z-index:15;max-height:62vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3);display:none}
+ .det.on{display:block}.det__x{display:block;position:absolute;top:8px;right:8px}}
+@media(max-width:860px){.hero .wrap,.cols{grid-template-columns:minmax(0,1fr)}
+ .sem{grid-template-columns:repeat(3,minmax(0,1fr))}.sem__l{grid-column:1/-1}
+ form.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form.row>:first-child{grid-column:1/-1}}
+@media(max-width:480px){.sem{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band hero">
+ <div class="wrap">
+  <div>
+   <p class="crumb">UNIPAMPA · Campus Alegrete · Ciência da Computação · currículo 2023</p>
+   <h1>Monte sua grade.</h1>
+   <p class="lead">Marque o que já concluiu, planeje o próximo semestre, escolha as CCCGs e registre ACGs e extensão. Os pré-requisitos da matriz 2023 aparecem em cada disciplina, e você vê <strong>quanto falta para se formar</strong>.</p>
+   <div class="acts">
+    <button class="btn btn--solid" id="goImport" type="button">Importar histórico (PDF)</button>
+    <button class="btn" id="btnCopy" type="button">Copiar resumo</button>
+    <button class="btn" id="btnReset" type="button">Recomeçar</button>
+   </div>
+  </div>
+  <div class="tot" aria-live="polite">
+   <div class="tot__n" id="tTotal">0 <small>/ 3.200 h</small></div>
+   <div class="stack" id="tStack"></div>
+   <div class="meters" id="tMeters"></div>
+  </div>
+ </div>
+</header>
+
+<nav class="nav" aria-label="Seções"><div class="wrap"><a href="#formar">Formatura</a><a href="#matriz">Matriz</a><a href="#agora">Pode cursar</a><a href="#cccg">CCCGs</a><a href="#extra">ACG e extensão</a><a href="#importar">Importar</a></div></nav>
+<main>
+<section class="band" id="formar">
+ <div class="wrap">
+  <div class="ans" id="ans"></div>
+  <span class="verdict" id="fVerdict"></span>
+  <h2 id="fTitle">Plano de formatura</h2>
+  <p class="note" id="fLead" style="max-width:75ch"></p>
+  <div class="fctl">
+   <label>Quero me formar em<select id="fTarget"></select></label>
+   <label>Carga máxima por semestre<select id="fCap"><option value="360">360 h · 24 créditos</option><option value="420">420 h · 28 créditos</option><option value="480">480 h · 32 créditos</option><option value="540">540 h · 36 créditos (máximo do PPC)</option></select></label>
+   <button class="btn" id="fCopy" type="button" style="align-self:end">Copiar plano</button>
+  </div>
+  <div class="terms" id="fTerms"></div>
+  <div class="cols" style="margin-top:26px">
+   <div><h3>Além das disciplinas</h3><ul class="chk" id="fChk"></ul></div>
+   <div><h3>Pontos de atenção</h3><ul class="chk" id="fRisk"></ul></div>
+  </div>
+  <p class="note" style="margin-top:16px">A divisão por semestre segue a oferta habitual: disciplinas de semestre ímpar da matriz no 1º semestre do ano e de semestre par no 2º. Confirme horários e ofertas com a coordenação antes da matrícula. Use a lista em cada disciplina para mudar o semestre.</p>
+ </div>
+</section>
+
+<section class="band" id="matriz" style="background:var(--paper)">
+ <div class="wrap">
+  <h2>Sua matriz</h2>
+  <p class="note" id="srcNote">Toque numa disciplina para ver pré-requisitos e mudar a situação.</p>
+  <div class="legend" id="legend"></div>
+  <div class="plan">
+   <div id="grid"></div>
+   <aside class="det" id="det" aria-live="polite"></aside>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="agora">
+ <div class="wrap cols">
+  <div>
+   <h2>Pode cursar agora</h2>
+   <p class="note">Obrigatórias pendentes cujos pré-requisitos obrigatórios estão cumpridos. Toque para planejar.</p>
+   <label style="flex-direction:row;display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px;color:var(--ink)"><input type="checkbox" id="curOk" style="width:22px;min-height:22px"> Contar as que estou cursando como aprovadas</label>
+   <div class="now" id="now"></div>
+  </div>
+  <div>
+   <h2>Próximo semestre</h2>
+   <p class="note">Tudo marcado como <b>planejado</b>, obrigatórias e CCCGs.</p>
+   <div id="next"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="cccg" style="background:var(--paper)">
+ <div class="wrap">
+  <h2>CCCGs · 660 h</h2>
+  <p class="note">São 11 espaços de componente complementar na matriz (5º ao 9º semestre). Escolha do catálogo do curso ou cadastre outra.</p>
+  <div class="box" style="margin-top:12px">
+   <div class="bar"><span id="cBar" style="background:var(--Ek)"></span></div>
+   <p class="kv" id="cInfo"></p>
+   <form class="row" id="cForm">
+    <label>Componente<input id="cName" list="cList" required placeholder="Busque por nome ou código" autocomplete="off"></label>
+    <label>Situação<select id="cSt"><option value="plan">Planejada</option><option value="cur">Cursando</option><option value="done">Concluída</option></select></label>
+    <label>Horas<input id="cH" type="number" min="15" max="120" value="60" required></label>
+    <button class="btn" type="submit">Adicionar</button>
+   </form>
+   <datalist id="cList"></datalist>
+   <ul class="list" id="cUl"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="extra">
+ <div class="wrap cols">
+  <div class="box">
+   <h3>Atividades complementares (ACG) · 240 h</h3>
+   <div class="bar"><span id="gBar" style="background:var(--Ck)"></span></div>
+   <p class="kv" id="gInfo"></p>
+   <form class="row" id="gForm">
+    <label>Atividade<input id="gD" required maxlength="90" placeholder="Ex.: monitoria de Algoritmos"></label>
+    <label>Grupo<select id="gG"><option value="I">I · Ensino</option><option value="II">II · Pesquisa</option><option value="III">III · Extensão</option><option value="IV">IV · Cultura, sociedade, gestão</option></select></label>
+    <label>Horas<input id="gH" type="number" min="1" max="2000" required></label>
+    <button class="btn" type="submit">Adicionar</button>
+   </form>
+   <ul class="list" id="gUl"></ul>
+  </div>
+  <div class="box">
+   <h3>Extensão (ACE) · 320 h</h3>
+   <div class="bar"><span id="aBar" style="background:var(--Pk)"></span></div>
+   <p class="kv" id="aInfo"></p>
+   <form class="row" id="aForm">
+    <label>Ação<input id="aD" required maxlength="90" placeholder="Ex.: oficina de programação na escola"></label>
+    <label>Tipo<select id="aK"><option value="acee">ACEE / ACEV</option><option value="cid">Unipampa Cidadã</option><option value="com">UNIPAMPA na Comunidade</option></select></label>
+    <label>Horas<input id="aH" type="number" min="1" max="400" required></label>
+    <button class="btn" type="submit">Adicionar</button>
+   </form>
+   <ul class="list" id="aUl"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="importar">
+ <div class="wrap">
+  <h2>Importar histórico do GURI</h2>
+  <p class="note">Baixe o histórico escolar em PDF no GURI e solte aqui. O arquivo é lido só neste navegador: nenhum dado pessoal é enviado ou guardado, só a situação das disciplinas.</p>
+  <div class="cols" style="margin-top:14px">
+   <div class="drop" id="drop">
+    <p style="margin:0 0 12px;font-weight:600">Arraste o PDF do histórico</p>
+    <label class="btn btn--solid" style="display:inline-flex;align-items:center;color:#1d1600;font-size:15px">Escolher arquivo<input type="file" id="file" accept="application/pdf,.pdf" hidden></label>
+   </div>
+   <div>
+    <label>Ou cole o texto do histórico<textarea id="paste" rows="4" placeholder="Copie o conteúdo do PDF e cole aqui"></textarea></label>
+    <button class="btn" id="btnPaste" type="button" style="margin-top:8px">Ler texto colado</button>
+   </div>
+  </div>
+  <div class="res" id="impRes"></div>
+ </div>
+</section>
+</main>
+
+<footer class="band">
+ <div class="wrap">
+  <p>Simulador de planejamento baseado na matriz curricular 2023 publicada pela coordenação do curso. Matrícula, equivalências e aproveitamentos seguem o PPC, o calendário acadêmico e as regras da UNIPAMPA. Inspirado no <a href="https://bia-unipampa.github.io/grade.html">Monte sua grade do BIA</a>.</p>
+  <p id="saveNote">Seu planejamento fica salvo neste navegador.</p>
+ </div>
+</footer>
+
+<dialog id="dlg"><p id="dlgT" style="margin-top:0"></p><div class="acts" style="justify-content:flex-end"><button class="btn" id="dlgNo" type="button">Cancelar</button><button class="btn btn--solid" id="dlgYes" type="button">Confirmar</button></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+"use strict";
+function parseHistorico(raw) {
+  const t = raw.replace(/\s+/g, " ");
+  const num = (s) => parseFloat(s.replace(/\./g, "").replace(",", "."));
+  const ST = "Aprovado com nota|Aprovado sem nota|Dispensado com nota|Dispensado sem nota|Reprovado com nota|Reprovado sem nota|Reprovado por frequ[êe]ncia|Trancamento parcial|Trancamento total|Matr[íi]cula|Cancelad[ao]";
+  const comps = [];
+  const re = new RegExp("\\b(AL\\d{4})\\s+((?:(?!\\bAL\\d{4}\\b|Per[íi]odo).){2,140}?)\\s+(" + ST + ")\\s+Per[íi]odo\\s+(\\d{4}\\/\\w)\\s+Cr[ée]d\\.\\s*(\\d+)\\s+C\\.H\\.\\s*([\\d.,]+)(?:\\s+M[ée]dia\\s+([\\d.,]+))?", "g");
+  let m;
+  while ((m = re.exec(t))) {
+    comps.push({ code: m[1], name: m[2].trim(), status: m[3], period: m[4], hours: num(m[6]), grade: m[7] ? parseFloat(m[7].replace(",", ".")) : null });
+  }
+  const acg = [];
+  const reG = /GRUPO\s+(IV|III|II|I)\s+(.+?)\s+Aprovado sem nota\s+Per[íi]odo\s+(\d{4}\/\w)\s+C\.H\.\s*([\d.,]+)/g;
+  while ((m = reG.exec(t))) acg.push({ group: m[1], desc: m[2].trim(), period: m[3], hours: num(m[4]) });
+  const ace = [];
+  const reE = /\b(?!GRUPO\b|AL\d{4}\b)([A-Z][A-Z0-9]{2,})\s+((?:(?!Aprovado|GRUPO|C\.H\.).){2,140}?)\s+Aprovado sem nota\s+Per[íi]odo\s+(\d{4}\/\w)\s+C\.H\.\s*([\d.,]+)/g;
+  while ((m = reE.exec(t))) ace.push({ code: m[1], desc: m[2].trim(), period: m[3], hours: num(m[4]) });
+  const curr = (t.match(/Vers[ãa]o Curr[íi]culo:\s*(\d{4})/) || [])[1] || null;
+  const course = (t.match(/Curso:\s*([A-Z]+ - .+?)\s+Vers/) || [])[1] || null;
+  return { comps, acg, ace, curriculum: curr, course };
+}
+
+
+const SAMPLE = null;
+const PERSONAL = SAMPLE!==null;
+
+const AX = {F:["Fundamentos da Computação","F"],T:["Tecnologias da Computação","T"],M:["Matemática","M"],C:["Contexto social e profissional","C"],P:["Trabalho de Conclusão","P"],E:["CCCG","E"]};
+// [id, sem, eixo, código, nome, horas, obrigatórios, desejáveis, aliases]
+const RAW = [
+ ["alg",1,"F","AL0493","Algoritmos e Programação para Computação",90,[],[]],
+ ["intro",1,"F","AL0494","Introdução à Computação",30,[],[]],
+ ["circ",1,"F","AL0013","Circuitos Digitais",60,[],[]],
+ ["fmat",1,"M","AL0495","Fundamentos de Matemática para Computação",60,[],[]],
+ ["logm",1,"M","AL0324","Lógica Matemática",60,[],[]],
+ ["ed1",2,"F","AL0506","Estruturas de Dados I",60,["alg"],[],["estrutura de dados i"]],
+ ["aoc1",2,"F","AL0023","Arquitetura e Organização de Computadores I",60,[],["circ"]],
+ ["geo",2,"M","AL0002","Geometria Analítica",60,[],["fmat"]],
+ ["calc1",2,"M","AL0496","Cálculo para Computação I",60,["fmat"],[]],
+ ["etica",2,"C","AL0348","Ética e Legislação em Computação",30,[],[]],
+ ["inov",2,"C","AL0335","Inovação e Criatividade",30,[],[]],
+ ["ed2",3,"F","AL0507","Estruturas de Dados II",60,["ed1"],[],["estrutura de dados ii"]],
+ ["poo",3,"F","AL0050","Programação Orientada a Objetos",60,["ed1"],[]],
+ ["aoc2",3,"F","AL0508","Arquitetura e Organização de Computadores II",60,[],["aoc1"]],
+ ["alin",3,"M","AL0009","Álgebra Linear",60,[],["geo"]],
+ ["calc2",3,"M","AL0497","Cálculo para Computação II",60,["calc1"],[]],
+ ["ed3",4,"F","AL0498","Estruturas de Dados III",60,["ed1"],["ed2"],["estrutura de dados iii"]],
+ ["graf",4,"F","AL0499","Teoria dos Grafos",60,["ed1","fmat"],[]],
+ ["paa",4,"F","AL0509","Projeto e Análise de Algoritmos",60,["ed1","fmat"],[]],
+ ["so",4,"F","AL0510","Sistemas Operacionais",60,[],["aoc2"]],
+ ["prob",4,"M","AL0022","Probabilidade e Estatística",60,[],["alin","calc2"]],
+ ["lf",5,"F","AL0336","Linguagens Formais",60,["fmat"],[]],
+ ["ia",5,"T","AL0069","Inteligência Artificial",60,[],["ed1","graf","paa","prob"]],
+ ["bd",5,"T","AL0500","Banco de Dados",60,[],[]],
+ ["redes",5,"T","AL0511","Redes de Computadores",60,[],["so"]],
+ ["tc",6,"F","AL0501","Teoria da Computação",60,["fmat"],["paa"]],
+ ["cg",6,"T","AL0512","Computação Gráfica",60,[],["ed1","alin"]],
+ ["es",6,"T","AL0504","Engenharia de Software",60,[],[]],
+ ["ihc",6,"T","AL0502","Interação Humano-Computador",60,[],[]],
+ ["met",6,"C","AL0503","Metodologia Científica",60,[],["etica"]],
+ ["tcc1",8,"P","AL0350","Trabalho de Conclusão de Curso I",120,[],["met"]],
+ ["tcc2",9,"P","AL0351","Trabalho de Conclusão de Curso II",120,["tcc1"],[]]
+];
+const SLOTS = {5:2,6:1,7:5,8:2,9:1};
+const SEMH = {1:300,2:300,3:300,4:300,5:360,6:360,7:300,8:240,9:180};
+const GOAL = {ob:1980,cc:660,acg:240,ace:320,cid:60,total:3200};
+const CAT = "AL2036~Acessibilidade e Inclusão Digital~60~0|AL2263~Acessibilidade e Inclusão Digital (parcialmente EaD)~60~0|AL2095~Acessibilidade Web~30~0|AL0104~Administração e Empreendedorismo~60~0|AL0332~Análise e Projeto de Software~60~0|AL2040~Aprendizado de Máquina~60~0|AL2164~Automação de Teste de Sistema~60~0|AL0115~Banco de Dados II~60~0|AL0114~Compiladores~60~0|AL2242~Computação e Cidadania~60~0|AL2098~Computação e Cidadania~45~15|AL0328~Computação e Sociedade~30~15|AL0030~Comunicação de Dados~60~0|AL0020~Cálculo III~60~0|AL2048~Desafios de Programação~60~0|AL2187~Desenvolvimento de Qualquer Coisa como um Serviço~60~0|AL2058~Desenvolvimento de Software para Dispositivos Móveis~60~0|AL2119~Desenvolvimento de Software para Web Semântica~60~0|AL0006~Eletrotécnica~45~0|AL2254~Engenharia de Sistemas de Detecção de Intrusões (EaD)~60~0|AL0094~Engenharia de Software II~60~0|AL2174~Engenharia de Software Orientada a Agentes~60~0|AL2248~Engenharia de Software Seguro (EaD)~60~0|AL2175~Engenharia Dirigida por Modelos~60~0|AL0125~Engenharia Econômica~30~0|AL0019~Equações Diferenciais I~60~0|AL0036~Equações Diferenciais II~60~0|AL0390~Fundamentos da Gestão Ambiental~30~0|AL0003~Física I~75~0|AL0011~Física II~75~0|AL2047~Introdução ao Processamento de Imagens Digitais~60~0|AL2247~Introdução ao Processamento de Imagens Digitais (EaD)~60~0|AL2063~Introdução ao Processamento Paralelo~60~0|AL2176~Introdução à Análise de Dados~60~0|AL5170~Introdução à Ciência de Dados~60~0|AL2227~Lab. de Eng. de Software Aplicada em Negócios I~60~0|AL5163~Laboratório de Análise Crítica, Escrita e Revisão de Artigos~60~0|AL2257~Laboratório de Avaliação de Desempenho (EaD)~60~0|AL0303~Laboratório de Desenvolvimento de Jogos Digitais~60~0|AL5171~Laboratório de Engenharia de Artefatos de Software~60~0|AL5127~Laboratório de Engenharia de Software Aplicada em Negócios I (EaD)~60~0|AL2232~Laboratório de Engenharia de Software Aplicada em Negócios II (EaD)~60~0|AL5162~Laboratório de Inteligência Artificial Aplicada~60~0|AL2262~Laboratório de Projetos de Engenharia de Software Inteligente (EaD)~60~0|AL2113~Libras~60~0|AL2240~Libras I (EaD)~60~0|AL2148~Libras II~60~0|AL2241~Libras II (EaD)~60~0|AL2188~Linguagens Específicas de Domínio~60~0|AL0325~Matemática Discreta~60~0|AL0345~Medição e Análise~30~0|AL0432~Microcontroladores~60~0|AL2109~Modelo de Negócio na Área de Software~30~0|AL5006~Métodos de Otimização~60~0|AL0032~Organização de Arquivos e Dados~60~0|AL2054~Processamento de Linguagem Natural~60~0|AL0420~Processamento Digital de Sinais I~60~0|AL0425~Processamento Digital de Sinais II~45~0|AL0340~Processo e Qualidade de Software~60~0|AL5151~Produção de Textos Científicos (EaD)~60~0|AL2080~Produção de Textos Científicos e LaTeX~60~0|AL0280~Produção de Textos Científicos e Latex~60~0|AL5088~Programabilidade de Infraestruturas de Rede~60~0|AL0214~Programação para Web~60~0|AL0070~Projeto de Linguagens de Programação~60~0|AL2081~Projeto de Sistemas Digitais~60~0|AL5087~Projeto e Desenvolvimento de Programas Paralelos~60~0|AL2204~Práticas de IHC no Desenvolvimento de Software~60~0|AL2077~Práticas em Programação~60~0|AL2013~Redação Técnica~45~0|AL2124~Redes Neurais Artificiais~60~0|AL2144~Relações Étnico-Raciais~30~0|AL0326~Resolução de Problemas I~120~90|AL0331~Resolução de Problemas II~120~0|AL0337~Resolução de Problemas III~120~0|AL0343~Resolução de Problemas IV~120~0|AL0346~Resolução de Problemas V~120~90|AL0347~Resolução de Problemas VI~120~105|AL2236~Segurança da Informação (EaD)~60~0|AL5086~Segurança de Sistemas~60~0|AL5140~Segurança de Sistemas (EaD)~60~0|AL0160~Segurança do Trabalho e Gestão Ambiental~45~0|AL0133~Sistemas de Informação~60~0|AL0113~Sistemas Distribuídos~60~0|AL2235~Sistemas Distribuídos (EaD)~60~0|AL2051~Tecnologia em Contexto Social~60~0|AL2168~Teste de Desempenho~60~0|AL2111~Tópicos de Redes de Computadores~30~0|AL2178~Tópicos de Resolução de Problemas em Unix/Linux I~30~0|AL2184~Tópicos de Resolução de Problemas em Unix/Linux II~30~0|AL2177~Tópicos de Segurança de Sistemas e da Informação~60~0|AL2185~Tópicos em Ataques e Defesa de Sistemas~30~0|AL2246~Tópicos em Ataques e Defesa de Sistemas (EaD)~30~0|AL2191~Tópicos em Blockchain e Smart Contracts~60~0|AL5126~Tópicos em Engenharia de Requisitos~60~0|AL5149~Tópicos Especiais em Análise de Imagens~60~0|AL0342~Verificação e Validação~30~0".split("|").map(s=>{const [code,name,h,e]=s.split("~");return {code,name,hours:+h,ext:+e}});
+
+const C = RAW.map(r=>({id:r[0],sem:r[1],ax:r[2],code:r[3],name:r[4],h:r[5],req:r[6],des:r[7],alias:r[8]||[]}));
+const BY = Object.fromEntries(C.map(c=>[c.id,c]));
+C.forEach(c=>c.lib=[]);C.forEach(c=>{c.req.forEach(r=>BY[r].lib.push([c.id,1]));c.des.forEach(r=>BY[r].lib.push([c.id,0]))});
+const norm = s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/\(.*?\)/g,"").replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n=>Math.round(n).toLocaleString("pt-BR");
+const $ = id=>document.getElementById(id);
+const ST = {pend:"Pendente",plan:"Planejada",cur:"Cursando",done:"Concluída"};
+const KEY=PERSONAL?"cc-unipampa-grade-v1":"cc-unipampa-grade-geral-v1";
+
+let S, sel=null, db=null, uid=null, saveT=null;
+const blank=()=>({v:1,st:{},hist:{},cccg:[],acg:[],ace:[],curOk:true,src:"",updated:0,target:"2027/2",cap:480,planOv:{},aceQ:{on:false,cid:false,other:0}});
+const MINE={on:true,cid:true,other:140};
+const res262=s=>{s.patches=s.patches||[];if(s.patches.includes("r2026-2"))return s;s.patches.push("r2026-2");
+ if(s.st.cg!=="cur")return s;
+ ["tc","met"].forEach(id=>{if(s.st[id]==="cur"){s.st[id]="done";s.hist[id]={...(s.hist[id]||{fail:0,tr:0}),period:"2026/2",grade:null}}});
+ delete s.st.cg;const h=s.hist.cg=s.hist.cg||{fail:0,tr:0,grade:null,period:""};h.fail=(h.fail||0)+1;h.period="2026/2";
+ s.cccg.forEach(c=>{if(c.st==="cur")c.st="done"});s.updated=Date.now();return s};
+const migrate=raw=>{const s=Object.assign(blank(),raw);if(!PERSONAL)return s;if(!raw.aceQ)s.aceQ={...MINE};return res262(s)};
+
+/* ---------- importação ---------- */
+function fromParsed(p, label){
+ const s=blank();s.curOk=true;s.src=label;
+ const byCode=Object.fromEntries(C.filter(c=>c.code).map(c=>[c.code,c.id]));
+ const byName={};C.forEach(c=>{byName[norm(c.name)]=c.id;c.alias.forEach(a=>byName[norm(a)]=c.id)});
+ const rank=x=>/Aprovado|Dispensado/.test(x)?3:/Matr/.test(x)?2:0;
+ const cc={};
+ p.comps.forEach(r=>{
+  const id=byCode[r.code]||byName[norm(r.name)];
+  const k=rank(r.status);
+  if(id){
+   const h=s.hist[id]=s.hist[id]||{fail:0,tr:0,grade:null,period:""};
+   if(/Reprovado/.test(r.status))h.fail++;
+   if(/Trancamento/.test(r.status))h.tr++;
+   const cur=s.st[id]==="done"?3:s.st[id]==="cur"?2:0;
+   if(k>cur){s.st[id]=k===3?"done":"cur";h.grade=r.grade;h.period=r.period}
+  }else if(k){
+   const prev=cc[r.code];
+   if(!prev||k>prev.k){const ct=CAT.find(c=>c.code===r.code);cc[r.code]={k,code:r.code,name:titulo(r.name),hours:r.hours,ext:ct?ct.ext:0,st:k===3?"done":"cur"}}
+  }
+ });
+ s.cccg=Object.values(cc).sort((a,b)=>b.k-a.k).map(({k,...x})=>x);
+ s.acg=p.acg.map(a=>({desc:a.desc,group:a.group,hours:a.hours,from:a.period}));
+ s.ace=p.ace.map(a=>({desc:a.desc,kind:/cidad/i.test(a.desc)?"cid":/comunidade/i.test(a.desc)?"com":"acee",hours:a.hours,from:a.period}));
+ return s;
+}
+function titulo(n){const cat=CAT.find(c=>norm(c.name)===norm(n));if(cat)return cat.name;const small=new Set(["de","da","do","das","dos","e","em","a","o","para","como","um","na","no"]);return n.toLowerCase().split(" ").map((w,i)=>i&&small.has(w)?w:w.charAt(0).toUpperCase()+w.slice(1)).join(" ")}
+
+/* ---------- regras ---------- */
+const ok=id=>S.st[id]==="done"||(S.curOk&&S.st[id]==="cur");
+const missing=c=>c.req.filter(r=>!ok(r));
+const missDes=c=>c.des.filter(r=>!ok(r));
+function totals(){
+ let ob=0,obP=0;C.forEach(c=>{const s=S.st[c.id];if(s==="done")ob+=c.h;else if(s==="cur"||s==="plan")obP+=c.h});
+ let cc=0,ccP=0;S.cccg.forEach(c=>{if(c.st==="done")cc+=c.hours;else ccP+=c.hours});
+ const acg=S.acg.reduce((a,b)=>a+b.hours,0);
+ const acev=S.cccg.filter(c=>c.st==="done").reduce((a,b)=>a+(b.ext||0),0),acevP=S.cccg.filter(c=>c.st!=="done").reduce((a,b)=>a+(b.ext||0),0);
+ const Q=S.aceQ||{};let cid=S.ace.filter(a=>a.kind==="cid").reduce((a,b)=>a+b.hours,0),other=S.ace.filter(a=>a.kind!=="cid").reduce((a,b)=>a+b.hours,0)+acev;
+ if(Q.on){cid=Math.max(cid,Q.cid?60:0);other=Math.max(other,+Q.other||0)}
+ const ace=cid+other;
+ const aceC=Math.min(GOAL.ace-GOAL.cid,other)+Math.min(GOAL.cid,cid);
+ const parts={ob:Math.min(ob,GOAL.ob),cc:Math.min(cc,GOAL.cc),acg:Math.min(acg,GOAL.acg),ace:aceC};
+ const byG={I:0,II:0,III:0,IV:0};S.acg.forEach(a=>byG[a.group]=(byG[a.group]||0)+a.hours);
+ return {ob,obP,cc,ccP,acg,ace,acev,acevP,cid,byG,parts,total:parts.ob+parts.cc+parts.acg+parts.ace};
+}
+function depth(id,memo={}){if(id in memo)return memo[id];const c=BY[id];if(S.st[id]==="done")return memo[id]=0;let d=1;c.req.forEach(r=>{d=Math.max(d,1+depth(r,memo))});return memo[id]=d}
+
+/* ---------- render ---------- */
+function renderTop(){
+ const t=totals(),pct=Math.round(t.total/GOAL.total*100);
+ $("tTotal").innerHTML=`${fmt(t.total)} <small>/ 3.200 h · ${pct}%</small>`;
+ const segs=[["ob","--Fk"],["cc","--Ek"],["acg","--Ck"],["ace","--Pk"]];
+ $("tStack").innerHTML=segs.map(([k,v])=>`<span style="width:${t.parts[k]/GOAL.total*100}%;background:var(${v})"></span>`).join("");
+ const remEns=Math.max(0,GOAL.ob-t.ob)+Math.max(0,GOAL.cc-t.cc);
+ const chain=Math.max(0,...C.map(c=>depth(c.id)));
+ const sems=Math.max(Math.ceil(remEns/360),chain);
+ const row=(c,l,v,g,extra)=>`<div class="mrow"><i style="background:var(${c})"></i><span>${l}</span><b>${fmt(Math.min(v,g))} / ${fmt(g)} h</b>${extra?`<em>${extra}</em>`:""}</div>`;
+ $("tMeters").innerHTML=
+  row("--Fk","Obrigatórias",t.ob,GOAL.ob,t.obP?`+${fmt(t.obP)} h cursando ou planejadas`:"")+
+  row("--Ek","CCCGs",t.cc,GOAL.cc,t.ccP?`+${fmt(t.ccP)} h cursando ou planejadas`:"")+
+  row("--Ck","ACG",t.acg,GOAL.acg,t.acg>GOAL.acg?`${fmt(t.acg)} h registradas; contam até 240 h`:"")+
+  row("--Pk","Extensão (ACE)",t.parts.ace,GOAL.ace,`Unipampa Cidadã ${fmt(Math.min(t.cid,60))} / 60 h`)+
+  `<div class="mrow" style="margin-top:4px"><i></i><span>Faltam ${fmt(remEns)} h de ensino. Formatura mais cedo possível: <strong>${esc(TARGETS.find(tg=>!planCompute(tg,540,false).later.length)||"depois de 2031/2")}</strong> (<a href="#formar" style="color:inherit">ver plano</a>).</span></div>`;
+}
+function renderLegend(){$("legend").innerHTML=Object.values(AX).map(([n,k])=>`<span><i style="background:var(--${k}k)"></i>${n}</span>`).join("")+`<span>Tracejado: planejada · listrado: cursando · cheio: concluída</span>`}
+function cardHTML(c){
+ const st=S.st[c.id]||"pend",m=st==="pend"||st==="plan"?missing(c):[],h=S.hist[c.id];
+ const tag=st==="done"?"✓":st==="cur"?"cursando":m.length?"🔒":"";
+ return `<button type="button" class="card${m.length?" lock":""}" data-id="${c.id}" data-st="${st}" style="--c:var(--${c.ax});--k:var(--${c.ax}k)" aria-label="${esc(c.name)}, ${ST[st]}${m.length?", bloqueada":""}">
+  ${tag?`<span class="tag">${tag}</span>`:""}<span class="card__n">${esc(c.name)}</span>
+  <span class="card__m"><span>${esc(c.code||"—")}${h&&h.fail?` · ${h.fail} rep.`:""}</span><b>${c.h} h</b></span></button>`;
+}
+function renderGrid(){
+ const cc=[...S.cccg].sort((a,b)=>({done:0,cur:1,plan:2})[a.st]-({done:0,cur:1,plan:2})[b.st]);let ci=0;
+ let html="";
+ for(let s=1;s<=9;s++){
+  html+=`<div class="sem"><div class="sem__l">${s}º semestre<small>${SEMH[s]} h</small></div>`;
+  html+=C.filter(c=>c.sem===s).map(cardHTML).join("");
+  for(let k=0;k<(SLOTS[s]||0);k++){
+   const x=cc[ci++];
+   html+=x?`<button type="button" class="card card--slot" data-cc="${esc(x.code||x.name)}" data-st="${x.st}" aria-label="CCCG ${esc(x.name)}, ${ST[x.st]}">${x.st==="done"?'<span class="tag">✓</span>':""}<span class="card__n">${esc(x.name)}</span><span class="card__m"><span>CCCG</span><b>${x.hours} h</b></span></button>`
+    :`<button type="button" class="card card--slot card--empty" data-pick="1">+ escolher CCCG</button>`;
+  }
+  html+=`</div>`;
+ }
+ if(cc.length>11)html+=`<p class="note">+${cc.length-11} CCCG além dos 11 espaços da matriz (veja a lista abaixo).</p>`;
+ $("grid").innerHTML=html;
+ highlight();
+}
+function highlight(){
+ document.querySelectorAll(".card").forEach(el=>{el.classList.remove("sel","req","des","lib")});
+ if(!sel)return;const c=BY[sel];
+ const q=id=>document.querySelector(`.card[data-id="${id}"]`);
+ q(sel)?.classList.add("sel");c.req.forEach(r=>q(r)?.classList.add("req"));c.des.forEach(r=>q(r)?.classList.add("des"));c.lib.forEach(([id])=>q(id)?.classList.add("lib"));
+}
+function renderDet(){
+ const d=$("det");
+ if(!sel){d.classList.remove("on");d.innerHTML=`<h3>Escolha uma disciplina</h3><p class="note">Ao selecionar, a matriz destaca em <b class="bad">vermelho</b> os pré-requisitos obrigatórios, em cinza os desejáveis e em <b style="color:var(--Tk)">azul</b> o que ela libera.</p><p class="note">Atalhos com a disciplina em foco: 1 pendente, 2 planejada, 3 cursando, 4 concluída.</p>`;return}
+ const c=BY[sel],st=S.st[c.id]||"pend",h=S.hist[c.id],m=missing(c),md=missDes(c);
+ const nm=id=>esc(BY[id].name);
+ d.classList.add("on");
+ d.innerHTML=`<button class="x det__x" type="button" id="detX" aria-label="Fechar">✕</button>
+ <span class="chip" style="background:var(--${c.ax});color:var(--ink)">${AX[c.ax][0]}</span>
+ <h3>${esc(c.name)}</h3><p class="kv">${esc(c.code||"código não informado na matriz")} · ${c.h} h · ${c.h/15} créditos · ${c.sem}º semestre</p>
+ ${h?`<p class="kv">${h.period?`Último registro ${esc(h.period)}${h.grade!=null?`, média ${String(h.grade).replace(".",",")}`:""}. `:""}${h.fail?`${h.fail} ${h.fail>1?"reprovações":"reprovação"}. `:""}${h.tr?`${h.tr} trancamento${h.tr>1?"s":""}.`:""}</p>`:""}
+ <div class="seg" role="group" aria-label="Situação">${Object.entries(ST).map(([k,v])=>`<button type="button" data-set="${k}" aria-pressed="${st===k}">${v}</button>`).join("")}</div>
+ <p style="margin:0;font-weight:700">Pré-requisitos obrigatórios</p>
+ ${c.req.length?`<ul>${c.req.map(r=>`<li>${nm(r)} ${ok(r)?'<span class="ok">✓</span>':'<span class="bad">falta</span>'}</li>`).join("")}</ul>`:`<p class="note" style="margin:2px 0 10px">Nenhum.</p>`}
+ ${c.des.length?`<p style="margin:0;font-weight:700">Desejáveis</p><ul>${c.des.map(r=>`<li>${nm(r)} ${ok(r)?'<span class="ok">✓</span>':'<span class="note">ainda não</span>'}</li>`).join("")}</ul>`:""}
+ ${c.lib.length?`<p style="margin:0;font-weight:700">Libera</p><ul>${c.lib.map(([id,o])=>`<li>${nm(id)}${o?"":' <span class="note">(desejável)</span>'}</li>`).join("")}</ul>`:""}
+ ${m.length&&st!=="done"?`<p class="bad" style="margin:6px 0 0">Bloqueada até concluir ${m.map(nm).join(" e ")}.</p>`:md.length&&st!=="done"?`<p class="note" style="margin:6px 0 0">Pode cursar; é recomendável ter ${md.map(nm).join(", ")} antes.</p>`:""}`;
+}
+function renderNow(){
+ $("curOk").checked=S.curOk;
+ const av=C.filter(c=>!["done","cur"].includes(S.st[c.id])&&!missing(c).length).sort((a,b)=>a.sem-b.sem);
+ const bl=C.filter(c=>!["done","cur"].includes(S.st[c.id])&&missing(c).length);
+ $("now").innerHTML=(av.length?av.map(c=>`<button type="button" data-plan="${c.id}" aria-pressed="${S.st[c.id]==="plan"}"><i style="background:var(--${c.ax}k)"></i><span><b>${esc(c.name)}</b><span class="note" style="display:block">${c.sem}º sem · ${c.h} h${missDes(c).length?` · recomendável antes: ${missDes(c).map(id=>esc(BY[id].name)).join(", ")}`:""}</span></span><span class="chip ${S.st[c.id]==="plan"?"plan":""}">${S.st[c.id]==="plan"?"planejada":"planejar"}</span></button>`).join(""):`<p class="note">Nenhuma obrigatória disponível agora.</p>`)
+  +(bl.length?`<p class="note" style="margin-top:8px">Bloqueadas: ${bl.map(c=>`${esc(c.name)} (falta ${missing(c).map(id=>esc(BY[id].name)).join(" e ")})`).join("; ")}.</p>`:"");
+ const pl=C.filter(c=>S.st[c.id]==="plan").map(c=>({n:c.name,h:c.h,ax:c.ax})).concat(S.cccg.filter(c=>c.st==="plan").map(c=>({n:c.name,h:c.hours,ax:"E"})));
+ const ph=pl.reduce((a,b)=>a+b.h,0);
+ $("next").innerHTML=pl.length?`<div class="tot__n" style="font-size:44px;margin:12px 0 4px">${fmt(ph)} h <small style="color:var(--mute)">· ${fmt(ph/15)} créditos · ≈ ${fmt(ph/15)} h-aula por semana</small></div>
+  ${ph>360?`<p class="bad">Acima das 360 h de um semestre cheio da matriz.</p>`:""}
+  <ul class="list">${pl.map(p=>`<li><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--${p.ax}k);margin-right:8px"></i>${esc(p.n)}</span><span></span><span class="h">${p.h} h</span></li>`).join("")}</ul>`
+  :`<p class="note" style="margin-top:12px">Nada planejado ainda. Toque nas disciplinas ao lado para montar o semestre.</p>`;
+}
+function renderLists(){
+ const t=totals();
+ $("cBar").style.width=Math.min(100,t.cc/GOAL.cc*100)+"%";
+ $("cInfo").textContent=`${fmt(t.cc)} h concluídas e ${fmt(t.ccP)} h cursando ou planejadas, de 660 h. ${t.cc+t.ccP<GOAL.cc?`Faltam escolher ${fmt(GOAL.cc-t.cc-t.ccP)} h.`:"Carga das CCCGs coberta."}`;
+ $("cUl").innerHTML=S.cccg.length?S.cccg.map((c,i)=>`<li><span>${esc(c.name)}<span class="sub">${esc(c.code||"sem código")}${c.ext?` · ${c.ext} h de extensão`:""}</span></span><select data-ccst="${i}" aria-label="Situação de ${esc(c.name)}" style="min-height:36px;width:auto;padding:4px 8px">${["plan","cur","done"].map(k=>`<option value="${k}"${c.st===k?" selected":""}>${ST[k]}</option>`).join("")}</select><span style="display:flex;align-items:center;gap:4px"><span class="h">${c.hours} h</span><button class="x" type="button" data-ccrm="${i}" aria-label="Remover ${esc(c.name)}">✕</button></span></li>`).join(""):`<li><span class="note">Nenhuma CCCG ainda.</span></li>`;
+ const byG=t.byG;
+ $("gBar").style.width=Math.min(100,t.acg/GOAL.acg*100)+"%";
+ $("gInfo").textContent=`${fmt(t.acg)} h registradas (contam até 240 h). Por grupo: ${Object.entries(byG).map(([g,v])=>`${g} ${fmt(v)} h`).join(" · ")}. O PPC exige ao menos 24 h nos grupos I, II e IV: ${["I","II","IV"].every(g=>byG[g]>=24)?"cumprido.":"falta em "+["I","II","IV"].filter(g=>byG[g]<24).join(", ")+"."}`;
+ $("gUl").innerHTML=S.acg.length?S.acg.map((a,i)=>`<li><span>${esc(a.desc)}<span class="sub">Grupo ${esc(a.group)}${a.from?` · ${esc(a.from)}`:""}</span></span><span class="h">${fmt(a.hours)} h</span><button class="x" type="button" data-grm="${i}" aria-label="Remover">✕</button></li>`).join(""):`<li><span class="note">Nenhuma atividade registrada.</span></li>`;
+ $("aBar").style.width=Math.min(100,t.parts.ace/GOAL.ace*100)+"%";
+ $("aInfo").textContent=`${fmt(t.ace)} h${S.aceQ&&S.aceQ.on?" (inclui o que você informou na seção Formatura)":" registradas"}. Das 320 h, 60 h são em ações da ACEE Unipampa Cidadã (${fmt(Math.min(t.cid,60))} / 60 h) e 260 h em outras ACEs (recomenda-se 15 h no UNIPAMPA na Comunidade; ao menos 80% em projetos e programas).${t.acev?` Inclui ${fmt(t.acev)} h de extensão de CCCGs concluídas.`:""}${t.acevP?` +${fmt(t.acevP)} h virão de CCCGs em curso ou planejadas.`:""}`;
+ const K={acee:"ACEE / ACEV",cid:"Unipampa Cidadã",com:"UNIPAMPA na Comunidade"};
+ $("aUl").innerHTML=S.ace.length?S.ace.map((a,i)=>`<li><span>${esc(a.desc)}<span class="sub">${K[a.kind]||"ACE"}${a.from?` · ${esc(a.from)}`:""}</span></span><span class="h">${fmt(a.hours)} h</span><button class="x" type="button" data-arm="${i}" aria-label="Remover">✕</button></li>`).join(""):`<li><span class="note">Nenhuma ação registrada.</span></li>`;
+ const have=new Set(S.cccg.map(c=>c.code));
+ $("cList").innerHTML=CAT.filter(c=>!have.has(c.code)).map(c=>`<option value="${c.code} · ${esc(c.name)}">${c.hours} h${c.ext?` · ${c.ext} h extensão`:""}</option>`).join("");
+}
+function render(){renderAns();renderPlan();renderTop();renderGrid();renderDet();renderNow();renderLists();$("srcNote").textContent=S.src?`${S.src} Toque numa disciplina para ver pré-requisitos e mudar a situação.`:"Toque numa disciplina para ver pré-requisitos e mudar a situação."}
+function commit(){S.updated=Date.now();render();save()}
+
+
+/* ---------- plano de formatura ---------- */
+const TARGETS=[];for(let y=2027;y<=2031;y++)TARGETS.push(y+"/1",y+"/2");
+const ANY=new Set(["logm","alg","tcc1","tcc2"]);
+const termsTo=tg=>{const out=[];let y=2027,s=1;while(true){const k=`${y}/${s}`;out.push(k);if(k===tg||y>2031)break;if(s===1)s=2;else{s=1;y++}}return out};
+const odd=k=>k.endsWith("/1");
+function chainLen(id,pend){const c=BY[id];let d=1;c.lib.forEach(([x,o])=>{if(o&&pend.has(x))d=Math.max(d,1+chainLen(x,pend))});return d}
+function planCompute(target=S.target,capIn=S.cap,useOv=true){
+ const terms=termsTo(target),cap=+capIn||480,OV=useOv?S.planOv:{};
+ const passed=id=>S.st[id]==="done"||S.st[id]==="cur";
+ const pend=C.filter(c=>!passed(c.id)),pset=new Set(pend.map(c=>c.id));
+ const load=Object.fromEntries(terms.map(k=>[k,0])),at={},items=Object.fromEntries(terms.map(k=>[k,[]])),later=[];
+ const order=[...pend].sort((a,b)=>chainLen(b.id,pset)-chainLen(a.id,pset)||(ANY.has(a.id)?1:0)-(ANY.has(b.id)?1:0)||a.sem-b.sem);
+ const parityOk=(c,k)=>ANY.has(c.id)||(c.sem%2===1)===odd(k);
+ for(const c of order){
+  const minI=Math.max(-1,...c.req.filter(r=>pset.has(r)).map(r=>at[r]===undefined?99:terms.indexOf(at[r])));
+  let k=OV[c.id];
+  if(k&&k!=="depois"&&!terms.includes(k))k=null;
+  if(!k){k=terms.find((x,i)=>i>minI&&parityOk(c,x)&&load[x]+c.h<=cap)||null;if(!k)k=terms.find((x,i)=>i>minI&&parityOk(c,x)&&load[x]+c.h<=540)||"depois"}
+  const w=[];
+  if(k!=="depois"){
+   at[c.id]=k;load[k]+=c.h;
+   if(!parityOk(c,k))w.push(`Costuma ter turma no ${c.sem%2?"1º":"2º"} semestre do ano; confirme a oferta.`);
+   const bad=c.req.filter(r=>pset.has(r)&&!(at[r]&&terms.indexOf(at[r])<terms.indexOf(k)));
+   if(bad.length)w.push(`Precisa de ${bad.map(r=>BY[r].name).join(" e ")} aprovada antes.`);
+  }
+  const h=S.hist[c.id],n=[];
+  if(h&&h.fail)n.push(`Já reprovou ${h.fail}×`);
+  if(c.id==="tcc1")n.push("Exige 1.600 h integralizadas e orientador");
+  (k==="depois"?later:items[k]).push({kind:"ob",id:c.id,name:c.name,h:c.h,ax:c.ax,w,n});
+ }
+ S.cccg.filter(x=>x.st==="plan").forEach(x=>{const key="cc:"+(x.code||x.name);let k=OV[key];if(!k||(k!=="depois"&&!terms.includes(k)))k=[...terms].sort((a,b)=>load[a]-load[b])[0];const it={kind:"cc",key,name:x.name,h:x.hours,ax:"E",w:[],n:x.ext?[`${x.ext} h de extensão`]:[]};if(k==="depois")later.push(it);else{load[k]+=x.hours;items[k].push(it)}});
+ const t=totals(),ccHave=S.cccg.filter(x=>x.st!=="plan").reduce((a,b)=>a+b.hours,0)+S.cccg.filter(x=>x.st==="plan").reduce((a,b)=>a+b.hours,0);
+ let ccNeed=Math.max(0,GOAL.cc-ccHave),ccLeft=ccNeed;
+ for(const k of [...terms].reverse()){if(ccLeft<=0)break;const room=cap-load[k];if(room<30)continue;const h=Math.min(ccLeft,Math.floor(room/30)*30);if(h<=0)continue;load[k]+=h;ccLeft-=h;items[k].push({kind:"slot",name:"CCCG a escolher",h,ax:"E",w:[],n:[h<60?"Uma CCCG de 30 h fecha":`${Math.ceil(h/60)} CCCG${h>60?"s":""} de 60 h, ou combine 30 h`]})}
+ if(ccLeft>0)later.push({kind:"slot",name:"CCCG a escolher",h:ccLeft,ax:"E",w:[],n:[]});
+ return {terms,cap,load,items,later,pend,ccNeed,ccLeft,t};
+}
+function renderPlan(){
+ const P=planCompute(),t=P.t,last=P.terms[P.terms.length-1];
+ if(!$("fTarget").options.length)$("fTarget").innerHTML=TARGETS.map(k=>`<option>${k}</option>`).join("");$("fTarget").value=S.target;$("fCap").value=String(S.cap);
+ const curOb=C.filter(c=>S.st[c.id]==="cur"),curCc=S.cccg.filter(x=>x.st==="cur");
+ const curH=curOb.reduce((a,c)=>a+c.h,0)+curCc.reduce((a,c)=>a+c.hours,0);
+ const aceGot=t.parts.ace+t.acevP,aceRem=Math.max(0,GOAL.ace-aceGot),cidRem=Math.max(0,GOAL.cid-t.cid);
+ const obRem=P.pend.reduce((a,c)=>a+c.h,0);
+ const over=P.terms.filter(k=>P.load[k]>P.cap);
+ const ok=!P.later.length&&!over.length;
+ $("fVerdict").className="verdict "+(ok?"ok":"bad");$("fVerdict").textContent=ok?`Cabe até ${last}`:`Não cabe até ${last}`;
+ $("fTitle").textContent=ok?`Para se formar em ${last}: ${P.pend.length} obrigatórias, ${fmt(P.ccNeed)} h de CCCG e ${fmt(aceRem)} h de extensão`:`Para ${last} faltam espaço ou semestres: ${P.later.length} item${P.later.length===1?"":"s"} ficou para depois`;
+ $("fLead").textContent=`${curH?`Supondo aprovação em tudo que você cursa em 2026/2 (${fmt(curH)} h). `:""}Restam ${fmt(obRem)} h de obrigatórias, ${fmt(P.ccNeed)} h de CCCG e ${fmt(aceRem)} h de extensão, que não ocupam horário de aula mas precisam estar registradas até o fim de ${last}.`;
+ const row=(it,k)=>{const opts=P.terms.concat("depois");const sel=it.kind==="slot"?"":`<select data-mv="${esc(it.kind==="ob"?it.id:it.key)}" aria-label="Semestre de ${esc(it.name)}">${opts.map(o=>`<option value="${o}"${o===k?" selected":""}>${o==="depois"?"depois":"cursar em "+o}</option>`).join("")}</select>`;
+  return `<div class="pi"><i style="background:var(--${it.ax}k)"></i><span>${esc(it.name)}</span><span class="h">${it.h} h</span>${it.n.map(x=>`<small>${esc(x)}</small>`).join("")}${it.w.map(x=>`<small class="w">${esc(x)}</small>`).join("")}${sel}</div>`};
+ const nowCol=`<div class="term term--now"><div class="term__h"><h3>2026/2</h3><b>${fmt(curH)} h</b></div><p class="note" style="margin:0">Em curso</p>${curOb.map(c=>`<div class="pi"><i style="background:var(--${c.ax}k)"></i><span>${esc(c.name)}</span><span class="h">${c.h} h</span></div>`).join("")}${curCc.map(c=>`<div class="pi"><i style="background:var(--Ek)"></i><span>${esc(c.name)}</span><span class="h">${c.hours} h</span></div>`).join("")}</div>`;
+ const cols=P.terms.map(k=>{const L=P.load[k];return `<div class="term"><div class="term__h"><h3>${k}</h3><b>${fmt(L)} h</b></div><div class="bar" style="margin:0"><span style="width:${Math.min(100,L/P.cap*100)}%;background:${L>P.cap?"var(--Mk)":"var(--Fk)"}"></span></div><p class="note" style="margin:0">${fmt(L/15)} créditos de ${fmt(P.cap/15)} · ${odd(k)?"1º":"2º"} semestre do ano${L>540?' · <b class="bad">acima do limite de 540 h do PPC</b>':L>P.cap?' · <b class="bad">acima da sua carga máxima</b>':""}</p>${P.items[k].map(it=>row(it,k)).join("")||'<p class="note">Nada aqui.</p>'}</div>`}).join("");
+ const laterCol=P.later.length?`<div class="term" style="border-color:var(--Mk)"><div class="term__h"><h3>Depois de ${last}</h3></div><p class="bad" style="margin:0">Não coube até ${last}.</p>${P.later.map(it=>row(it,"depois")).join("")}</div>`:"";
+ $("fTerms").style.setProperty("--n",String((curH?1:0)+P.terms.length+(P.later.length?1:0)));
+ $("fTerms").innerHTML=(curH?nowCol:"")+cols+laterCol;
+ const tcc1At=Object.entries(P.items).find(([k,v])=>v.some(x=>x.id==="tcc1"))?.[0];
+ let integ=t.total+curH;
+ if(tcc1At){P.terms.slice(0,P.terms.indexOf(tcc1At)).forEach(k=>integ+=P.load[k])}
+ const by=t.byG,acgOk=t.acg>=240&&["I","II","IV"].every(g=>by[g]>=24);
+ const li=(st,title,p)=>`<li class="${st?"c-"+st:""}"><span>${st==="ok"?"✓":st==="bad"?"!":"…"}</span><span><b>${title}</b><p>${p}</p></span></li>`;
+ const perTerm=Math.ceil(aceRem/P.terms.length);
+ $("fChk").innerHTML=
+  li(S.st.tcc1==="done"?"ok":(tcc1At&&integ>=1600?"ok":"bad"),"Matrícula no TCC I",S.st.tcc1==="done"?"TCC I concluído.":`Exige 1.600 h integralizadas (50% do curso) e proposta com anuência de um orientador do curso. Hoje você tem ${fmt(t.total)} h${tcc1At?`; no início de ${tcc1At} terá cerca de ${fmt(integ)} h`:""}. Combine o orientador antes da matrícula${tcc1At?` de ${tcc1At}`:""}. O TCC II só pode ser cursado depois do TCC I aprovado, e não há quebra de pré-requisito para TCC.`)+
+  li(aceRem?"bad":"ok",`Extensão: ${aceRem?`faltam ${fmt(aceRem)} h`:"completa"}`,aceRem?`${cidRem?`<strong>${cidRem} h precisam ser no programa Unipampa Cidadã</strong> (trabalho comunitário aprovado pela coordenação de extensão, com relatório). `:""}Ritmo de cerca de ${fmt(perTerm)} h por semestre até ${last}. Ao menos 80% das horas devem vir de projetos e programas; 15 h no UNIPAMPA na Comunidade são recomendadas. CCCGs com extensão contam aqui: Resolução de Problemas VI (105 h), I e V (90 h), Computação e Cidadania e Computação e Sociedade (15 h).`:"Horas de extensão cumpridas.")+
+  li(P.ccNeed?"bad":"ok",`CCCGs: ${P.ccNeed?`faltam ${fmt(P.ccNeed)} h`:"completas"}`,P.ccNeed?`Você tem ${fmt(GOAL.cc-P.ccNeed)} h entre concluídas, em curso e planejadas. ${P.ccNeed<=30?"Uma CCCG de 30 h resolve":P.ccNeed<=90?"Uma de 30 h e uma de 60 h, ou duas de 60 h, resolvem":"Escolha no catálogo abaixo"}. Computação e Sociedade (30 h) ainda soma 15 h de extensão.`:"Carga de CCCG coberta.")+
+  li(acgOk?"ok":"bad","ACG",acgOk?`Cumprido: ${fmt(t.acg)} h, com o mínimo de 24 h nos grupos I, II e IV.`:`Precisa de 240 h, com ao menos 24 h nos grupos I, II e IV.`)+
+  li("","ENADE","A integralização exige situação regular no ENADE. Confira com a coordenação se 2027 é ano de prova para Computação e se você entra como concluinte.");
+ const risks=[];
+ P.pend.forEach(c=>{const h=S.hist[c.id];if(h&&h.fail)risks.push([c,h.fail])});
+ risks.sort((a,b)=>b[1]-a[1]);
+ $("fRisk").innerHTML=(risks.length?risks.map(([c,f])=>li("bad",`${c.name}: ${f} reprovaç${f>1?"ões":"ão"}`,`${ANY.has(c.id)?"":`Costuma ter turma só no ${c.sem%2?"1º":"2º"} semestre do ano. `}Se não passar ${(()=>{const k=Object.entries(P.items).find(([,v])=>v.some(x=>x.id===c.id));return k?"em "+k[0]:""})()}, a próxima chance pode ficar depois de ${last}${c.sem%2&&P.terms.length<3?", a não ser que haja turma de verão":""}. Vale priorizar: monitoria, grupo de estudo e começar a matéria cedo.`)).join(""):"")+
+  (tcc1At&&odd(tcc1At)?li("bad","TCC I em "+tcc1At,"Na matriz o TCC I fica no 8º semestre, que cai no 2º semestre do ano. Para fechar em "+last+" ele precisa ser em "+tcc1At+" e o TCC II logo depois. Confirme com a coordenação de TCC que há turma e orientador nesse semestre."):"")+
+  li(over.length?"bad":"ok","Carga por semestre",over.length?`${over.join(" e ")} passa${over.length>1?"m":""} de ${fmt(P.cap)} h. Aumente a carga máxima (até 540 h) ou mova disciplinas.`:`Todos os semestres ficam até ${fmt(P.cap)} h; o PPC permite até 540 h.`)+
+  (!curH?"":  li("","Aprovação em 2026/2",`O plano conta com aprovação em ${curOb.map(c=>esc(c.name)).join(", ")}${curCc.length?` e nas ${curCc.length} CCCGs em curso`:""}. Se algo não passar, marque como pendente na matriz e o plano se refaz.`));
+ return P;
+}
+
+
+function renderAns(){
+ if(!PERSONAL&&!Object.keys(S.st).length&&!S.cccg.length){$("ans").innerHTML=`<div><p class="ans__q">Quando dá para me formar?</p><p class="ans__a" style="color:var(--ink)">Comece pelo seu histórico.</p><p style="margin:0 0 18px;max-width:52ch">Baixe o histórico escolar em PDF no GURI e importe aqui. A página marca o que você já concluiu, monta os próximos semestres e diz quando dá para se formar.</p><button class="btn btn--solid" type="button" data-go="importar">Importar histórico (PDF)</button></div><div><p class="ans__q" style="margin-bottom:12px">Ou marque à mão</p><ol class="steps"><li><span><b>Abra a matriz</b><p>Toque em cada disciplina e escolha concluída, cursando ou planejada.</p></span></li><li><span><b>Adicione CCCGs, ACGs e extensão</b><p>Nas seções do fim da página.</p></span></li><li><span><b>Escolha quando quer se formar</b><p>O plano por semestre se monta sozinho, respeitando pré-requisitos e o limite de 540 h.</p></span></li></ol></div>`;return}
+ const t=totals(),targets=TARGETS;
+ const fits=tg=>!planCompute(tg,540,false).later.length;
+ const earliest=targets.find(fits)||"depois de 2031/2";
+ const ok27=earliest.startsWith("2027");
+ const P=planCompute(),last=P.terms[P.terms.length-1];
+ const curOb=C.filter(c=>S.st[c.id]==="cur"),curCc=S.cccg.filter(x=>x.st==="cur");
+ const curH=curOb.reduce((a,c)=>a+c.h,0)+curCc.reduce((a,c)=>a+c.hours,0);
+ const aceRem=Math.max(0,GOAL.ace-t.parts.ace-t.acevP),cidOk=t.cid>=60;
+ const obRem=P.pend.reduce((a,c)=>a+c.h,0);
+ const tcc1At=Object.entries(P.items).find(([,v])=>v.some(x=>x.id==="tcc1"))?.[0];
+ const why1=earliest!=="2027/1"?`Não dá em 2027/1: ainda restariam ${fmt(obRem)} h de obrigatórias, acima das 540 h permitidas num semestre, e o TCC II só pode vir depois do TCC I.`:"";
+ const calc=S.hist.calc2&&S.hist.calc2.fail&&P.pend.some(c=>c.id==="calc2");
+ const inT=id=>Object.entries(P.items).find(([,v])=>v.some(x=>x.id===id))?.[0];
+ const step=(cls,b,p)=>`<li class="${cls}"><span><b>${b}</b><p>${p}</p></span></li>`;
+ const tl=["2026/2",...P.terms];
+ $("ans").innerHTML=`<div>
+  <p class="ans__q">${PERSONAL?"Dá para me formar em 2027?":"Quando dá para me formar?"}</p>
+  <p class="ans__a${ok27||!PERSONAL?"":" no"}">${PERSONAL?(ok27?`Sim, em ${esc(earliest)}.`:"Não em 2027."):`Em ${esc(earliest)}.`}</p>
+  <p style="margin:0;max-width:52ch">${ok27?`O mais cedo possível é o fim de <strong>${esc(earliest)}</strong>, com mais dois semestres de aula. ${why1}`:`Pelo que está marcado, a formatura mais cedo seria ${esc(earliest)}.`}</p>
+  <div class="tl" style="--n:${tl.length}">${tl.map((k,i)=>`<div class="${i===0?"tnow":k===last?"end":""}"><b>${k}</b>${i===0?(curH?`em curso · ${fmt(curH)} h`:"encerrado"):`${fmt(P.load[k]||0)} h${k===last?" · formatura":""}`}</div>`).join("")}</div>
+  <p class="note">Hoje: ${fmt(t.total)} de 3.200 h (${Math.round(t.total/32)}%)${curH?`. Contando o semestre atual, ${fmt(t.total+curH)} h`:""}.</p>
+ </div>
+ <div>
+  <p class="ans__q" style="margin-bottom:12px">O que precisa acontecer</p>
+  <ol class="steps">
+   ${curH?step("","Passar em tudo de 2026/2",`${curOb.map(c=>esc(c.name)).join(", ")}${curCc.length?` e ${curCc.length} CCCGs`:""} (${fmt(curH)} h).`):""}
+   ${PERSONAL&&S.hist.cg&&S.hist.cg.fail&&S.st.cg!=="done"?step("r","Refazer Computação Gráfica",`Reprovada em ${esc(S.hist.cg.period||"2026/2")}. É do 6º semestre da matriz, então costuma ter turma no 2º semestre do ano: entra em ${inT("cg")||"—"}. Não tem pré-requisito obrigatório.`):""}
+   ${step("","Garantir orientador do TCC I",`Antes da matrícula de ${tcc1At||"2027/1"}: proposta simples com anuência de um professor do curso. As 1.600 h exigidas você já tem.`)}
+   ${step(calc?"r":"",`${tcc1At||"2027/1"}: ${P.items[tcc1At||"2027/1"]?.length||0} componentes, ${fmt(P.load[tcc1At||"2027/1"]||0)} h`,`${(P.items[tcc1At||"2027/1"]||[]).map(x=>esc(x.name)).join(", ")}.${calc?` <strong>Cálculo II é o ponto crítico</strong>: ${S.hist.calc2.fail} reprovações e turma só no 1º semestre do ano.`:""}`)}
+   ${P.terms.length>1?step("",`${last}: ${fmt(P.load[last]||0)} h`,`${(P.items[last]||[]).map(x=>esc(x.name)+(x.kind==="slot"?` (${x.h} h)`:"")).join(", ")}.`):""}
+   ${step(aceRem?"":"d",aceRem?`Extensão: faltam ${fmt(aceRem)} h`:"Extensão completa",`${cidOk?"Unipampa Cidadã ✓. ":"Faltam horas na Unipampa Cidadã. "}Você tem ${fmt(t.parts.ace)} de 320 h${aceRem?`; cerca de ${fmt(Math.ceil(aceRem/P.terms.length))} h por semestre até ${last}`:""}.
+    <span class="qf"><label class="cb"><input type="checkbox" id="qCid"${S.aceQ.cid?" checked":""}> Unipampa Cidadã concluída</label><label>Outras horas de extensão<input type="number" id="qOther" min="0" max="320" value="${+S.aceQ.other||0}"></label></span>`)}
+   ${step(t.acg>=240?"d":"","ACG",t.acg>=240?"Completa.":`Faltam ${fmt(240-t.acg)} h.`)}
+  </ol>
+ </div>`;
+}
+$("ans").addEventListener("click",e=>{const g=e.target.closest("[data-go]");if(g){$(g.dataset.go).scrollIntoView();$("file").focus()}});
+$("ans").addEventListener("change",e=>{if(e.target.id==="qCid"){S.aceQ={...S.aceQ,on:true,cid:e.target.checked};commit()}if(e.target.id==="qOther"){S.aceQ={...S.aceQ,on:true,other:Math.max(0,+e.target.value||0)};commit()}});
+
+$("fTarget").addEventListener("change",e=>{S.target=e.target.value;commit()});
+$("fCap").addEventListener("change",e=>{S.cap=+e.target.value;commit()});
+$("fTerms").addEventListener("change",e=>{const k=e.target.dataset.mv;if(k){S.planOv[k]=e.target.value;commit()}});
+$("fCopy").addEventListener("click",async()=>{const P=planCompute(),L=[`Plano para me formar em ${S.target} · Ciência da Computação UNIPAMPA`,""];
+ P.terms.forEach(k=>{L.push(`${k} (${fmt(P.load[k])} h): ${P.items[k].map(i=>`${i.name} ${i.h} h`).join("; ")||"nada"}`)});
+ if(P.later.length)L.push(`Depois: ${P.later.map(i=>i.name).join("; ")}`);
+ const t=P.t;L.push("",`Extensão: faltam ${fmt(Math.max(0,GOAL.ace-t.ace-t.acevP))} h (Unipampa Cidadã ${fmt(Math.max(0,60-t.cid))} h)`,`CCCG: faltam ${fmt(P.ccNeed)} h`,"TCC I: 1.600 h integralizadas + orientador");
+ try{await navigator.clipboard.writeText(L.join("\n"));toast("Plano copiado.")}catch(e){toast("Não foi possível copiar aqui.")}});
+
+/* ---------- persistência ---------- */
+function save(){
+ try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(db&&uid){clearTimeout(saveT);saveT=setTimeout(()=>{db.collection("data/users/"+uid).doc("grade").set({json:JSON.stringify(S)}).catch(()=>{})},800)}
+}
+function load(){try{const r=localStorage.getItem(KEY);if(r)return migrate(JSON.parse(r))}catch(e){}return null}
+async function cloud(){
+ try{
+  if(!window.claude||!claude.use)return;
+  const [d,u]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!d||!u)return;uid=await u.id();if(!uid)return;db=d;
+  const r=await db.collection("data/users/"+uid).doc("grade").get();
+  const v=r&&(typeof r.data==="function"?r.data():(r.data??r));
+  const js=v&&v.json?JSON.parse(v.json):null;
+  if(js&&js.updated>(S.updated||0)){S=migrate(js);render();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  else save();
+  $("saveNote").textContent="Seu planejamento fica salvo na sua conta e volta em qualquer aparelho.";
+ }catch(e){}
+}
+
+/* ---------- interações ---------- */
+let toastT;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("on"),2200)}
+function ask(msg){return new Promise(res=>{const d=$("dlg");$("dlgT").textContent=msg;const done=v=>{d.close();$("dlgYes").onclick=$("dlgNo").onclick=null;res(v)};$("dlgYes").onclick=()=>done(true);$("dlgNo").onclick=()=>done(false);try{d.showModal()}catch(e){res(true)}})}
+function setSt(id,st){if(st==="pend")delete S.st[id];else S.st[id]=st;commit()}
+
+$("grid").addEventListener("click",e=>{
+ const b=e.target.closest(".card");if(!b)return;
+ if(b.dataset.id){sel=sel===b.dataset.id&&innerWidth>1100?null:b.dataset.id;renderDet();highlight();return}
+ if(b.dataset.pick||b.dataset.cc){$("cccg").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});setTimeout(()=>$("cName").focus(),400)}
+});
+$("grid").addEventListener("keydown",e=>{const b=e.target.closest(".card[data-id]");const k={"1":"pend","2":"plan","3":"cur","4":"done"}[e.key];if(b&&k){sel=b.dataset.id;setSt(sel,k);document.querySelector(`.card[data-id="${sel}"]`)?.focus()}});
+$("det").addEventListener("click",e=>{const s=e.target.closest("[data-set]");if(s&&sel)setSt(sel,s.dataset.set);if(e.target.closest("#detX")){sel=null;renderDet();highlight()}});
+$("now").addEventListener("click",e=>{const b=e.target.closest("[data-plan]");if(b){const id=b.dataset.plan;setSt(id,S.st[id]==="plan"?"pend":"plan")}});
+$("curOk").addEventListener("change",e=>{S.curOk=e.target.checked;commit()});
+$("cForm").addEventListener("submit",e=>{e.preventDefault();const v=$("cName").value.trim();if(!v)return;
+ const m=v.match(/^(AL\d{4})/i),cat=m&&CAT.find(c=>c.code===m[1].toUpperCase());
+ const code=cat?cat.code:"",name=cat?cat.name:v.replace(/^AL\d{4}\s*·?\s*/i,"");
+ if(code&&S.cccg.some(c=>c.code===code)){toast("Essa CCCG já está na lista.");return}
+ S.cccg.push({code,name,hours:+$("cH").value||60,ext:cat?cat.ext:0,st:$("cSt").value});$("cName").value="";$("cH").value=60;commit();toast("CCCG adicionada.")});
+$("cName").addEventListener("change",e=>{const m=e.target.value.match(/^(AL\d{4})/i),cat=m&&CAT.find(c=>c.code===m[1].toUpperCase());if(cat)$("cH").value=cat.hours});
+$("cUl").addEventListener("change",e=>{const i=e.target.dataset.ccst;if(i!=null){S.cccg[i].st=e.target.value;commit()}});
+$("cUl").addEventListener("click",e=>{const i=e.target.closest("[data-ccrm]")?.dataset.ccrm;if(i!=null){S.cccg.splice(i,1);commit()}});
+$("gForm").addEventListener("submit",e=>{e.preventDefault();const h=+$("gH").value;if(!(h>0))return;S.acg.push({desc:$("gD").value.trim(),group:$("gG").value,hours:h});e.target.reset();commit()});
+$("gUl").addEventListener("click",e=>{const i=e.target.closest("[data-grm]")?.dataset.grm;if(i!=null){S.acg.splice(i,1);commit()}});
+$("aForm").addEventListener("submit",e=>{e.preventDefault();const h=+$("aH").value;if(!(h>0))return;S.ace.push({desc:$("aD").value.trim(),kind:$("aK").value,hours:h});e.target.reset();commit()});
+$("aUl").addEventListener("click",e=>{const i=e.target.closest("[data-arm]")?.dataset.arm;if(i!=null){S.ace.splice(i,1);commit()}});
+$("btnReset").addEventListener("click",async()=>{if(await ask("Apagar todo o planejamento e começar com a matriz vazia?")){S=blank();sel=null;commit();toast("Planejamento zerado.")}});
+$("goImport").addEventListener("click",()=>{$("importar").scrollIntoView();$("file").focus()});
+$("btnCopy").addEventListener("click",async()=>{
+ const t=totals(),L=[`Ciência da Computação · UNIPAMPA (currículo 2023)`,`Total: ${fmt(t.total)} / 3.200 h`,`Obrigatórias ${fmt(t.ob)}/1.980 · CCCG ${fmt(t.cc)}/660 · ACG ${fmt(Math.min(t.acg,240))}/240 · ACE ${fmt(t.parts.ace)}/320`,""];
+ for(const [k,v] of [["done","Concluídas"],["cur","Cursando"],["plan","Planejadas"]]){const xs=C.filter(c=>S.st[c.id]===k).map(c=>c.name).concat(S.cccg.filter(c=>c.st===k).map(c=>c.name+" (CCCG)"));if(xs.length)L.push(`${v}: ${xs.join("; ")}`)}
+ const pend=C.filter(c=>!S.st[c.id]).map(c=>c.name);if(pend.length)L.push(`Pendentes: ${pend.join("; ")}`);
+ try{await navigator.clipboard.writeText(L.join("\n"));toast("Resumo copiado.")}catch(e){toast("Não foi possível copiar aqui.")}
+});
+
+/* ---------- PDF ---------- */
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function pdfText(buf){
+ const base="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+ if(!window.pdfjsLib){$("impRes").textContent="Carregando leitor de PDF…";await loadScript(base+"pdf.worker.min.js");await loadScript(base+"pdf.min.js")}
+ const doc=await pdfjsLib.getDocument({data:buf,disableWorker:true}).promise;let txt="";
+ for(let p=1;p<=doc.numPages;p++){$("impRes").textContent=`Lendo página ${p} de ${doc.numPages}…`;const c=await (await doc.getPage(p)).getTextContent();txt+=c.items.map(i=>i.str+(i.hasEOL?"\n":" ")).join("")+"\n"}
+ return txt;
+}
+async function applyText(txt,label){
+ const p=parseHistorico(txt);
+ if(!p.comps.length){$("impRes").innerHTML=`<span class="bad">Não encontrei disciplinas nesse arquivo.</span> Confira se é o histórico escolar do GURI.`;return}
+ const s=fromParsed(p,label);
+ const nOb=Object.values(s.st).filter(x=>x==="done").length,nCur=Object.values(s.st).filter(x=>x==="cur").length;
+ const warn=p.curriculum&&p.curriculum!=="2023"?` Atenção: o histórico é do currículo ${esc(p.curriculum)}, e esta grade segue o de 2023.`:"";
+ if(!(await ask(`Encontrei ${p.comps.length} registros: ${nOb} obrigatórias concluídas, ${nCur} cursando, ${s.cccg.length} CCCGs, ${s.acg.length} ACGs e ${s.ace.length} ACEs. Substituir o planejamento atual?${warn}`)))return;
+ S=s;sel=null;commit();$("impRes").innerHTML=`<span class="ok">Histórico importado.</span> ${nOb} obrigatórias concluídas e ${nCur} em curso.${warn}`;$("matriz").scrollIntoView();
+}
+async function handleFile(f){if(!f)return;try{const buf=new Uint8Array(await f.arrayBuffer());await applyText(await pdfText(buf),`Importado de ${f.name}.`)}catch(e){$("impRes").innerHTML=`<span class="bad">Não consegui ler o PDF.</span> Tente copiar o texto do histórico e colar ao lado.`}}
+$("file").addEventListener("change",e=>{handleFile(e.target.files[0]);e.target.value=""});
+const dr=$("drop");["dragenter","dragover"].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.add("on")}));["dragleave","drop"].forEach(t=>dr.addEventListener(t,e=>{e.preventDefault();dr.classList.remove("on")}));
+dr.addEventListener("drop",e=>handleFile(e.dataTransfer.files[0]));
+$("btnPaste").addEventListener("click",()=>{const v=$("paste").value;if(v.trim())applyText(v,"Importado de texto colado.")});
+
+/* ---------- início ---------- */
+S=load()||(PERSONAL?res262(Object.assign(fromParsed(SAMPLE,"Carregado do seu histórico de 01/12/2026, com o resultado de 2026/2 que você informou."),{aceQ:{...MINE}})):blank());
+renderLegend();render();cloud();
+}
+</script>
+</body>
+</html>
