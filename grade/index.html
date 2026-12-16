@@ -137,6 +137,31 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .nav a{flex:none;padding:10px 12px;border-radius:8px;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px}
 .nav a:hover{background:var(--paper)}
 @media(max-width:860px){.ans{grid-template-columns:minmax(0,1fr)}}
+.hor{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:24px;align-items:start;margin-top:16px}
+.hor__pick{display:grid;gap:12px;max-height:860px;overflow:auto;padding-right:4px}
+.hg h3{font-size:15px;margin:10px 0 6px;color:var(--mute);font-family:"Source Sans 3",sans-serif;font-weight:700}
+.hc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.hc__n{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:15px}
+.hc__n span{color:var(--mute);font-weight:600;white-space:nowrap;font-size:13px}
+.hc__w{font-size:13px;color:var(--Mk);font-weight:600}
+.ht{display:grid;gap:6px;margin-top:8px}
+.ht button{text-align:left;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);padding:6px 10px;font-size:14px;line-height:1.3}
+.ht button small{display:block;color:var(--mute);font-size:12.5px}
+.ht button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--paper)}
+.ht button.clash{border-color:var(--Mk)}
+.hor__sum{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline;margin-bottom:10px}
+.hor__sum b{font-family:Archivo,sans-serif;font-size:26px}
+.wk{position:relative;display:grid;grid-template-columns:52px repeat(6,minmax(84px,1fr));min-width:600px;background:var(--bg);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.wk__h{font-weight:700;font-size:13px;text-align:center;padding:8px 2px;border-bottom:1px solid var(--line);background:var(--paper)}
+.wk__t{font-size:12px;color:var(--mute);text-align:right;padding:2px 6px 0 0;border-top:1px solid var(--line)}
+.wk__c{position:relative;border-left:1px solid var(--line)}
+.wk__c i{position:absolute;left:0;right:0;border-top:1px solid var(--line)}
+.blk{position:absolute;left:3px;right:3px;border-radius:8px;padding:4px 6px;font-size:12px;line-height:1.25;overflow:hidden;background:var(--c);border:1.5px solid var(--k);color:var(--ink)}
+.blk b{display:block;font-size:12.5px}
+.blk.x{border:2px solid var(--Mk);box-shadow:0 0 0 2px color-mix(in srgb,var(--Mk) 30%,transparent);z-index:2}
+.blk.x2{left:50%}
+@media(max-width:900px){.hor{grid-template-columns:minmax(0,1fr)}.hor__pick{max-height:none}.hor__week{order:-1}}
+.hg summary{cursor:pointer;font-weight:700;color:var(--mute);min-height:44px;display:flex;align-items:center;font-size:15px}
 .fctl{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 18px}.fctl label{min-width:180px}
 .terms{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px}
 .term{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
@@ -188,7 +213,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
  </div>
 </header>
 
-<nav class="nav" aria-label="Seções"><div class="wrap"><a href="#formar">Formatura</a><a href="#matriz">Matriz</a><a href="#agora">Pode cursar</a><a href="#cccg">CCCGs</a><a href="#extra">ACG e extensão</a><a href="#importar">Importar</a></div></nav>
+<nav class="nav" aria-label="Seções"><div class="wrap"><a href="#formar">Formatura</a><a href="#horarios">Horários 2027/1</a><a href="#matriz">Matriz</a><a href="#agora">Pode cursar</a><a href="#cccg">CCCGs</a><a href="#extra">ACG e extensão</a><a href="#importar">Importar</a></div></nav>
 <main>
 <section class="band" id="formar">
  <div class="wrap">
@@ -210,7 +235,26 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
  </div>
 </section>
 
-<section class="band" id="matriz" style="background:var(--paper)">
+<section class="band" id="horarios" style="background:var(--paper)">
+ <div class="wrap">
+  <h2 id="hTitle">Horários de 2027/1</h2>
+  <p class="note" style="max-width:75ch">Escolha a turma de cada disciplina e veja a semana montada. Choques de horário aparecem em vermelho. Dados da grade de horários versão 05 do campus Alegrete; confira a versão final antes da matrícula.</p>
+  <div class="hor">
+   <div class="hor__pick">
+    <label>Buscar disciplina<input id="hQ" type="search" placeholder="Nome ou código" autocomplete="off"></label>
+    <div id="hList"></div>
+   </div>
+   <div class="hor__week">
+    <div class="hor__sum" id="hSum"></div>
+    <div class="scroll"><div class="wk" id="hWeek"></div></div>
+    <div class="acts" style="margin-top:12px"><button class="btn btn--solid" id="hUse" type="button">Usar no plano de formatura</button><button class="btn" id="hCopy" type="button">Copiar horário</button><button class="btn" id="hClear" type="button">Limpar</button></div>
+    <p class="note" id="hMsg" style="margin:8px 0 0"></p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="matriz">
  <div class="wrap">
   <h2>Sua matriz</h2>
   <p class="note" id="srcNote">Toque numa disciplina para ver pré-requisitos e mudar a situação.</p>
@@ -222,7 +266,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
  </div>
 </section>
 
-<section class="band" id="agora">
+<section class="band" id="agora" style="background:var(--paper)">
  <div class="wrap cols">
   <div>
    <h2>Pode cursar agora</h2>
@@ -238,7 +282,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
  </div>
 </section>
 
-<section class="band" id="cccg" style="background:var(--paper)">
+<section class="band" id="cccg">
  <div class="wrap">
   <h2>CCCGs · 660 h</h2>
   <p class="note">São 11 espaços de componente complementar na matriz (5º ao 9º semestre). Escolha do catálogo do curso ou cadastre outra.</p>
@@ -257,7 +301,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
  </div>
 </section>
 
-<section class="band" id="extra">
+<section class="band" id="extra" style="background:var(--paper)">
  <div class="wrap cols">
   <div class="box">
    <h3>Atividades complementares (ACG) · 240 h</h3>
@@ -395,14 +439,15 @@ const ST = {pend:"Pendente",plan:"Planejada",cur:"Cursando",done:"Concluída"};
 const KEY=PERSONAL?"cc-unipampa-grade-v1":"cc-unipampa-grade-geral-v1";
 
 let S, sel=null, db=null, uid=null, saveT=null;
-const blank=()=>({v:1,st:{},hist:{},cccg:[],acg:[],ace:[],curOk:true,src:"",updated:0,target:"2027/2",cap:480,planOv:{},aceQ:{on:false,cid:false,other:0}});
+const blank=()=>({hor:[],v:1,st:{},hist:{},cccg:[],acg:[],ace:[],curOk:true,src:"",updated:0,target:"2027/2",cap:480,planOv:{},aceQ:{on:false,cid:false,other:0}});
 const MINE={on:true,cid:true,other:140};
 const res262=s=>{s.patches=s.patches||[];if(s.patches.includes("r2026-2"))return s;s.patches.push("r2026-2");
  if(s.st.cg!=="cur")return s;
  ["tc","met"].forEach(id=>{if(s.st[id]==="cur"){s.st[id]="done";s.hist[id]={...(s.hist[id]||{fail:0,tr:0}),period:"2026/2",grade:null}}});
  delete s.st.cg;const h=s.hist.cg=s.hist.cg||{fail:0,tr:0,grade:null,period:""};h.fail=(h.fail||0)+1;h.period="2026/2";
  s.cccg.forEach(c=>{if(c.st==="cur")c.st="done"});s.updated=Date.now();return s};
-const migrate=raw=>{const s=Object.assign(blank(),raw);if(!PERSONAL)return s;if(!raw.aceQ)s.aceQ={...MINE};return res262(s)};
+const HOR_MINE=["AL0507|T70","AL0009|T70","AL0050|T70","AL0350|T70"];
+const migrate=raw=>{const s=Object.assign(blank(),raw);if(!PERSONAL)return s;if(!raw.hor)s.hor=[...HOR_MINE];if(!raw.aceQ)s.aceQ={...MINE};return res262(s)};
 
 /* ---------- importação ---------- */
 function fromParsed(p, label){
@@ -545,7 +590,7 @@ function renderLists(){
  const have=new Set(S.cccg.map(c=>c.code));
  $("cList").innerHTML=CAT.filter(c=>!have.has(c.code)).map(c=>`<option value="${c.code} · ${esc(c.name)}">${c.hours} h${c.ext?` · ${c.ext} h extensão`:""}</option>`).join("");
 }
-function render(){renderAns();renderPlan();renderTop();renderGrid();renderDet();renderNow();renderLists();$("srcNote").textContent=S.src?`${S.src} Toque numa disciplina para ver pré-requisitos e mudar a situação.`:"Toque numa disciplina para ver pré-requisitos e mudar a situação."}
+function render(){renderAns();renderPlan();renderHor();renderTop();renderGrid();renderDet();renderNow();renderLists();$("srcNote").textContent=S.src?`${S.src} Toque numa disciplina para ver pré-requisitos e mudar a situação.`:"Toque numa disciplina para ver pré-requisitos e mudar a situação."}
 function commit(){S.updated=Date.now();render();save()}
 
 
@@ -561,7 +606,9 @@ function planCompute(target=S.target,capIn=S.cap,useOv=true){
  const pend=C.filter(c=>!passed(c.id)),pset=new Set(pend.map(c=>c.id));
  const load=Object.fromEntries(terms.map(k=>[k,0])),at={},items=Object.fromEntries(terms.map(k=>[k,[]])),later=[];
  const order=[...pend].sort((a,b)=>chainLen(b.id,pset)-chainLen(a.id,pset)||(ANY.has(a.id)?1:0)-(ANY.has(b.id)?1:0)||a.sem-b.sem);
- const parityOk=(c,k)=>ANY.has(c.id)||(c.sem%2===1)===odd(k);
+ const parityOk0=(c,k)=>ANY.has(c.id)||(c.sem%2===1)===odd(k);
+ const lockOn=S.horLock&&(S.hor||[]).length,lockSet=new Set((S.hor||[]).map(k=>(HOR.find(o=>o.k===k)||{}).ob).filter(Boolean));
+ const parityOk=(c,k)=>parityOk0(c,k)&&!(lockOn&&k==="2027/1"&&!lockSet.has(c.id));
  for(const c of order){
   const minI=Math.max(-1,...c.req.filter(r=>pset.has(r)).map(r=>at[r]===undefined?99:terms.indexOf(at[r])));
   let k=OV[c.id];
@@ -596,8 +643,8 @@ function renderPlan(){
  const over=P.terms.filter(k=>P.load[k]>P.cap);
  const ok=!P.later.length&&!over.length;
  $("fVerdict").className="verdict "+(ok?"ok":"bad");$("fVerdict").textContent=ok?`Cabe até ${last}`:`Não cabe até ${last}`;
- $("fTitle").textContent=ok?`Para se formar em ${last}: ${P.pend.length} obrigatórias, ${fmt(P.ccNeed)} h de CCCG e ${fmt(aceRem)} h de extensão`:`Para ${last} faltam espaço ou semestres: ${P.later.length} item${P.later.length===1?"":"s"} ficou para depois`;
- $("fLead").textContent=`${curH?`Supondo aprovação em tudo que você cursa em 2026/2 (${fmt(curH)} h). `:""}Restam ${fmt(obRem)} h de obrigatórias, ${fmt(P.ccNeed)} h de CCCG e ${fmt(aceRem)} h de extensão, que não ocupam horário de aula mas precisam estar registradas até o fim de ${last}.`;
+ $("fTitle").textContent=ok?`Para se formar em ${last}: ${P.pend.length} obrigatórias, ${fmt(P.ccNeed)} h de CCCG e ${fmt(aceRem)} h de extensão`:`Para ${last} faltam espaço ou turmas: ${P.later.length} ${P.later.length===1?"item ficou":"itens ficaram"} para depois`;
+ $("fLead").textContent=`${S.horLock&&(S.hor||[]).length?"2027/1 segue o horário que você montou na seção Horários. ":""}${curH?`Supondo aprovação em tudo que você cursa em 2026/2 (${fmt(curH)} h). `:""}Restam ${fmt(obRem)} h de obrigatórias, ${fmt(P.ccNeed)} h de CCCG e ${fmt(aceRem)} h de extensão, que não ocupam horário de aula mas precisam estar registradas até o fim de ${last}.`;
  const row=(it,k)=>{const opts=P.terms.concat("depois");const sel=it.kind==="slot"?"":`<select data-mv="${esc(it.kind==="ob"?it.id:it.key)}" aria-label="Semestre de ${esc(it.name)}">${opts.map(o=>`<option value="${o}"${o===k?" selected":""}>${o==="depois"?"depois":"cursar em "+o}</option>`).join("")}</select>`;
   return `<div class="pi"><i style="background:var(--${it.ax}k)"></i><span>${esc(it.name)}</span><span class="h">${it.h} h</span>${it.n.map(x=>`<small>${esc(x)}</small>`).join("")}${it.w.map(x=>`<small class="w">${esc(x)}</small>`).join("")}${sel}</div>`};
  const nowCol=`<div class="term term--now"><div class="term__h"><h3>2026/2</h3><b>${fmt(curH)} h</b></div><p class="note" style="margin:0">Em curso</p>${curOb.map(c=>`<div class="pi"><i style="background:var(--${c.ax}k)"></i><span>${esc(c.name)}</span><span class="h">${c.h} h</span></div>`).join("")}${curCc.map(c=>`<div class="pi"><i style="background:var(--Ek)"></i><span>${esc(c.name)}</span><span class="h">${c.hours} h</span></div>`).join("")}</div>`;
@@ -641,7 +688,7 @@ function renderAns(){
  const obRem=P.pend.reduce((a,c)=>a+c.h,0);
  const tcc1At=Object.entries(P.items).find(([,v])=>v.some(x=>x.id==="tcc1"))?.[0];
  const why1=earliest!=="2027/1"?`Não dá em 2027/1: ainda restariam ${fmt(obRem)} h de obrigatórias, acima das 540 h permitidas num semestre, e o TCC II só pode vir depois do TCC I.`:"";
- const calc=S.hist.calc2&&S.hist.calc2.fail&&P.pend.some(c=>c.id==="calc2");
+ const calc=S.hist.calc2&&S.hist.calc2.fail&&(P.items[tcc1At||"2027/1"]||[]).some(x=>x.id==="calc2");
  const inT=id=>Object.entries(P.items).find(([,v])=>v.some(x=>x.id===id))?.[0];
  const step=(cls,b,p)=>`<li class="${cls}"><span><b>${b}</b><p>${p}</p></span></li>`;
  const tl=["2026/2",...P.terms];
@@ -677,6 +724,59 @@ $("fCopy").addEventListener("click",async()=>{const P=planCompute(),L=[`Plano pa
  if(P.later.length)L.push(`Depois: ${P.later.map(i=>i.name).join("; ")}`);
  const t=P.t;L.push("",`Extensão: faltam ${fmt(Math.max(0,GOAL.ace-t.ace-t.acevP))} h (Unipampa Cidadã ${fmt(Math.max(0,60-t.cid))} h)`,`CCCG: faltam ${fmt(P.ccNeed)} h`,"TCC I: 1.600 h integralizadas + orientador");
  try{await navigator.clipboard.writeText(L.join("\n"));toast("Plano copiado.")}catch(e){toast("Não foi possível copiar aqui.")}});
+
+/* ---------- horários 2027/1 ---------- */
+const HOR=[{"code":"AL0493","name":"Algoritmos e Programação para Computação","t":"T70","prof":"Francisco Germano Vogt","ob":"alg","m":[[1,18.5,20.5,"A1-302 (Lab. de Informática 3)"],[4,18.5,22.5,"A1-302 (Lab. de Informática 3)"]],"k":"AL0493|T70"},{"code":"AL0023","name":"Arquitetura e Organizacao de Computadores I","t":"T30;60","prof":"Sidinei Ghissoni","ob":"aoc1","m":[[1,8.5,10.5,"A1-302 (Lab. de Informática 3)"],[3,8.5,10.5,"A1-202 (Lab. de Informática 4)"]],"k":"AL0023|T30;60"},{"code":"AL0508","name":"Arquitetura e Organização de Computadores II","t":"T70","prof":"Claudio Schepke","ob":"aoc2","m":[[0,20.5,22.5,"A1-305 (Sala de Aula)"],[1,20.5,22.5,"A1-102 (Lab. de Informática 5)"]],"k":"AL0508|T70"},{"code":"AL0500","name":"Banco de Dados","t":"T70","prof":"Silvio Ereno Quincozes","ob":"bd","m":[[1,20.5,22.5,"A1-202 (Lab. de Informática 4)"],[3,20.5,22.5,"EaD"]],"k":"AL0500|T70"},{"code":"AL0013","name":"Circuitos Digitais","t":"T70","prof":"Aline Vieira de Mello","ob":"circ","m":[[0,18.5,20.5,"A1-301 (Sala de Aula)"],[2,20.5,22.5,"A1-212 (Lab. de Informática 1)"]],"k":"AL0013|T70"},{"code":"AL0497","name":"Cálculo para Computação II","t":"T70","prof":"Celso Nobre da Fonseca","ob":"calc2","m":[[0,18.5,20.5,"A1-305 (Sala de Aula)"],[3,18.5,20.5,"A1-305 (Sala de Aula)"]],"k":"AL0497|T70"},{"code":"AL0506","name":"Estrutura de Dados I","t":"T70","prof":"Felipe Santos da Silva","ob":"ed1","m":[[2,20.5,22.5,"A1-202 (Lab. de Informática 4)"],[3,18.5,20.5,"A1-304 (Sala de Aula)"]],"k":"AL0506|T70"},{"code":"AL0507","name":"Estrutura de Dados II","t":"T70","prof":"Marcelo Resende Thielo","ob":"ed2","m":[[1,18.5,20.5,"A1-202 (Lab. de Informática 4)"],[2,18.5,20.5,"A1-202 (Lab. de Informática 4)"]],"k":"AL0507|T70"},{"code":"AL0495","name":"Fundamentos de Matemática para Computação","t":"T70","prof":"Dionatan Ricardo Schmidt","ob":"fmat","m":[[1,20.5,22.5,"A1-301 (Sala de Aula)"],[3,18.5,20.5,"A1-301 (Sala de Aula)"]],"k":"AL0495|T70"},{"code":"AL0002","name":"Geometria Analítica","t":"T20;60","prof":"Alessandro Bof de Oliveira","ob":"geo","m":[[2,15.5,17.5,"A1-303 (Sala de Aula)"],[4,15.5,17.5,"A1-303 (Sala de Aula)"]],"k":"AL0002|T20;60"},{"code":"AL0002","name":"Geometria Analítica","t":"T30;80","prof":"Cristian Muller","ob":"geo","m":[[0,13.5,15.5,"A1-204 (Sala de Aula)"],[2,13.5,15.5,"A1-204 (Sala de Aula)"]],"k":"AL0002|T30;80"},{"code":"AL0335","name":"Inovação e Criatividade","t":"T10","prof":"Mauro Fonseca Rodrigues","ob":"inov","m":[[1,18.5,20.5,"A1-305 (Sala de Aula)"]],"k":"AL0335|T10"},{"code":"AL0069","name":"Inteligencia Artificial","t":"T70","prof":"Aline Lunkes","ob":"ia","m":[[1,18.5,20.5,"A1-304 (Sala de Aula)"],[3,18.5,20.5,"A1-212 (Lab. de Informática 1)"]],"k":"AL0069|T70"},{"code":"AL0494","name":"Introdução À Computação","t":"T70","prof":"Amanda Meincke Melo","ob":"intro","m":[[0,20.5,22.5,"A1-301 (Sala de Aula)"]],"k":"AL0494|T70"},{"code":"AL0336","name":"Linguagens Formais","t":"T70","prof":"Diogo João Cardoso","ob":"lf","m":[[2,20.5,22.5,"A1-304 (Sala de Aula)"],[4,20.5,22.5,"A1-211 (Sala de Aula)"]],"k":"AL0336|T70"},{"code":"AL0336","name":"Linguagens Formais","t":"T10","prof":"Diogo João Cardoso","ob":"lf","m":[[2,18.5,20.5,"A1-304 (Sala de Aula)"],[4,18.5,20.5,"A1-102 (Lab. de Informática 5)"]],"k":"AL0336|T10"},{"code":"AL0324","name":"Lógica Matemática","t":"T70","prof":"Ildevana Poltronieri Rodrigues","ob":"logm","m":[[2,18.5,20.5,"A1-301 (Sala de Aula)"],[3,20.5,22.5,"A1-301 (Sala de Aula)"]],"k":"AL0324|T70"},{"code":"AL0324","name":"Lógica Matemática","t":"T10","prof":"Ildevana Poltronieri Rodrigues","ob":"logm","m":[[1,20.5,22.5,"A1-304 (Sala de Aula)"],[4,18.5,20.5,"A1-202 (Lab. de Informática 4)"]],"k":"AL0324|T10"},{"code":"AL0022","name":"Probabilidade e Estatística","t":"T40","prof":"Alessandro Bof de Oliveira","ob":"prob","m":[[0,20.5,22.5,"A1-211 (Sala de Aula)"],[1,20.5,22.5,"A1-211 (Sala de Aula)"]],"k":"AL0022|T40"},{"code":"AL0022","name":"Probabilidade e Estatística","t":"T20;30","prof":"Jorge Pedraza Arpasi","ob":"prob","m":[[0,8.5,10.5,"A1-315 (Sala de Aula)"],[2,8.5,10.5,"A1-315 (Sala de Aula)"]],"k":"AL0022|T20;30"},{"code":"AL0050","name":"Programação Orientada A Objetos","t":"T70","prof":"Felipe Santos da Silva","ob":"poo","m":[[3,20.5,22.5,"A1-305 (Sala de Aula)"],[4,20.5,22.5,"A1-102 (Lab. de Informática 5)"]],"k":"AL0050|T70"},{"code":"AL0051","name":"Projeto e Análise de Algoritmos","t":"T70","prof":"Marcelo Caggiani Luizelli","ob":"paa","m":[[2,18.5,20.5,"A1-310 (Sala de Aula)"],[4,18.5,20.5,"A1-212 (Lab. de Informática 1)"]],"k":"AL0051|T70"},{"code":"AL0350","name":"Trabalho de Conclusão de Curso I","t":"T70","prof":"Claudio Schepke","ob":"tcc1","m":[[5,13.5,14.5,"Sem Sala"]],"k":"AL0350|T70"},{"code":"AL0350","name":"Trabalho de Conclusão de Curso I","t":"T10","prof":"Aline Lunkes","ob":"tcc1","m":[[5,8.5,9.5,"Sem Sala"]],"k":"AL0350|T10"},{"code":"AL0351","name":"Trabalho de Conclusão de Curso II","t":"T70","prof":"Claudio Schepke","ob":"tcc2","m":[[5,8.5,9.5,"Sem Sala"]],"k":"AL0351|T70"},{"code":"AL0351","name":"Trabalho de Conclusão de Curso II","t":"T10","prof":"Aline Lunkes","ob":"tcc2","m":[[5,9.5,10.5,"Sem Sala"]],"k":"AL0351|T10"},{"code":"AL0009","name":"Álgebra Linear","t":"T70","prof":"Celso Nobre da Fonseca","ob":"alin","m":[[2,20.5,22.5,"A1-305 (Sala de Aula)"],[4,18.5,20.5,"A1-305 (Sala de Aula)"]],"k":"AL0009|T70"},{"code":"AL0009","name":"Álgebra Linear","t":"T30;40","prof":"Marcelo Hahn Durgante","ob":"alin","m":[[1,18.5,20.5,"A1-311 (Sala de Aula)"],[4,18.5,20.5,"A1-310 (Sala de Aula)"]],"k":"AL0009|T30;40"},{"code":"AL0348","name":"Ética e Legislação em Computação","t":"T10","prof":"Amanda Meincke Melo","ob":"etica","m":[[3,20.5,22.5,"A1-315 (Sala de Aula)"]],"k":"AL0348|T10"},{"code":"AL0104","name":"Administração e Empreendedorismo","t":"T10","prof":"Fladimir Fernandes dos Santos","ob":null,"m":[[2,18.5,20.5,"A1-303 (Sala de Aula)"],[3,18.5,20.5,"A1-303 (Sala de Aula)"]],"k":"AL0104|T10"},{"code":"AL0332","name":"Análise e Projeto de Software","t":"T10","prof":"Fábio Paulo Basso","ob":null,"m":[[1,20.5,22.5,"A1-302 (Lab. de Informática 3)"],[2,20.5,22.5,"A1-310 (Sala de Aula)"]],"k":"AL0332|T10"},{"code":"AL2040","name":"Aprendizado de Maquina","t":"T10;70","prof":"Marcelo Resende Thielo","ob":null,"m":[[2,20.5,22.5,"A1-102 (Lab. de Informática 5)"],[3,18.5,20.5,"A1-102 (Lab. de Informática 5)"]],"k":"AL2040|T10;70"},{"code":"AL0020","name":"Cálculo III","t":"T30;60;80","prof":"Jorge Pedraza Arpasi","ob":null,"m":[[1,15.5,17.5,"A1-204 (Sala de Aula)"],[4,15.5,17.5,"A1-204 (Sala de Aula)"]],"k":"AL0020|T30;60;80"},{"code":"AL0006","name":"Eletrotécnica","t":"T20;40","prof":"Giovani Guarienti Pozzebon","ob":null,"m":[[3,18.5,20.5,"A3-107 (Lab. de Eletrônica)"]],"k":"AL0006|T20;40"},{"code":"AL0006","name":"Eletrotécnica","t":"T40","prof":"Giovani Guarienti Pozzebon","ob":null,"m":[[3,20.5,21.5,"A3-107 (Lab. de Eletrônica)"]],"k":"AL0006|T40"},{"code":"AL0006","name":"Eletrotécnica","t":"T20","prof":"Giovani Guarienti Pozzebon","ob":null,"m":[[3,21.5,22.5,"A3-107 (Lab. de Eletrônica)"]],"k":"AL0006|T20"},{"code":"AL2175","name":"Engenharia Dirigida por Modelos","t":"T10;70","prof":"Raquel Mainardi Pillat Basso","ob":null,"m":[[2,18.5,20.5,"A1-315 (Sala de Aula)"],[5,8.5,10.5,"EaD"]],"k":"AL2175|T10;70"},{"code":"AL0125","name":"Engenharia Econômica","t":"T10","prof":"Alexandre Silva de Oliveira","ob":null,"m":[[1,18.5,20.5,"A1-205 (Sala de Aula)"]],"k":"AL0125|T10"},{"code":"AL0019","name":"Equações Diferenciais I","t":"T20;30;60;80","prof":"Arlindo Dutra Carvalho Junior","ob":null,"m":[[1,13.5,15.5,"A1-203 (Sala de Aula)"],[2,15.5,17.5,"A1-204 (Sala de Aula)"]],"k":"AL0019|T20;30;60;80"},{"code":"","name":"Extensão Universitária em Computação","t":"T70","prof":"Aline Vieira de Mello, Amanda Meincke Melo","ob":null,"m":[[3,18.5,20.5,"A1-201 (Sala de Desenho)"],[3,20.5,22.5,"A1-201 (Sala de Desenho)"],[5,18.5,22.5,"Sem Sala"]],"k":"Extensão Universitária em Computação|T70"},{"code":"AL0390","name":"Fundamentos da Gestão Ambiental","t":"T20;30;40;60;80","prof":"Carlos Aurélio Dilli Gonçalves","ob":null,"m":[[2,18.5,20.5,"A1-204 (Sala de Aula)"]],"k":"AL0390|T20;30;40;60;80"},{"code":"AL0003","name":"Física I","t":"T40A;40B","prof":"Luiz Eduardo Medeiros","ob":null,"m":[[0,18.5,20.5,"A1-205 (Sala de Aula)"],[2,18.5,20.5,"A1-205 (Sala de Aula)"]],"k":"AL0003|T40A;40B"},{"code":"AL0003","name":"Física I","t":"T40A","prof":"Luiz Eduardo Medeiros","ob":null,"m":[[1,18.5,19.5,"A3-206 (Lab. de Física)"]],"k":"AL0003|T40A"},{"code":"AL0003","name":"Física I","t":"T40B","prof":"Luiz Eduardo Medeiros","ob":null,"m":[[1,19.5,20.5,"A3-206 (Lab. de Física)"]],"k":"AL0003|T40B"},{"code":"AL0003","name":"Física I","t":"T30;80","prof":"Rafael Maroneze","ob":null,"m":[[0,10.5,12.5,"A1-204 (Sala de Aula)"],[2,10.5,12.5,"A1-204 (Sala de Aula)"]],"k":"AL0003|T30;80"},{"code":"AL0003","name":"Física I","t":"T30","prof":"Rafael Maroneze","ob":null,"m":[[3,10.5,11.5,"A3-206 (Lab. de Física)"]],"k":"AL0003|T30"},{"code":"AL0003","name":"Física I","t":"T80","prof":"Rafael Maroneze","ob":null,"m":[[3,11.5,12.5,"A3-206 (Lab. de Física)"]],"k":"AL0003|T80"},{"code":"AL0011","name":"Física II","t":"T20A;20B","prof":"Felipe Denardin Costa","ob":null,"m":[[0,13.5,15.5,"A1-301 (Sala de Aula)"],[2,13.5,15.5,"A1-312 (Sala de Aula)"]],"k":"AL0011|T20A;20B"},{"code":"AL0011","name":"Física II","t":"T20A","prof":"Luiz Eduardo Medeiros","ob":null,"m":[[3,15.5,16.5,"A3-206 (Lab. de Física)"]],"k":"AL0011|T20A"},{"code":"AL0011","name":"Física II","t":"T20B","prof":"Luiz Eduardo Medeiros","ob":null,"m":[[3,16.5,17.5,"A3-206 (Lab. de Física)"]],"k":"AL0011|T20B"},{"code":"AL5170","name":"Introdução À Ciência de Dados","t":"T10;70","prof":"Felipe Santos da Silva","ob":null,"m":[[1,20.5,22.5,"A1-303 (Sala de Aula)"],[4,18.5,20.5,"A1-203 (Sala de Aula)"]],"k":"AL5170|T10;70"},{"code":"AL2232","name":"Laboratorio de Engenharia de Software Aplicada em Negocios II","t":"T52","prof":"Fábio Paulo Basso","ob":null,"m":[[4,18.5,22.5,"A1-209 (Lab. de Informática - PPGs)"]],"k":"AL2232|T52"},{"code":"AL0325","name":"Matemática Discreta","t":"T10","prof":"Dionatan Ricardo Schmidt","ob":null,"m":[[1,18.5,20.5,"A1-303 (Sala de Aula)"],[4,20.5,22.5,"A1-303 (Sala de Aula)"]],"k":"AL0325|T10"},{"code":"AL0345","name":"Mediçao e Análise","t":"T10","prof":"Raquel Mainardi Pillat Basso","ob":null,"m":[[3,20.5,22.5,"A1-311 (Sala de Aula)"]],"k":"AL0345|T10"},{"code":"AL5006","name":"Metodos de Otimizacao","t":"T10;70;52;53","prof":"Marcelo Caggiani Luizelli","ob":null,"m":[[3,8.5,12.5,"A1-102 (Lab. de Informática 5)"]],"k":"AL5006|T10;70;52;53"},{"code":"AL0432","name":"Microcontroladores","t":"T30","prof":"Sidinei Ghissoni","ob":null,"m":[[1,13.5,15.5,"A1-302 (Lab. de Informática 3)"],[4,10.5,12.5,"A3-107 (Lab. de Eletrônica)"]],"k":"AL0432|T30"},{"code":"AL0425","name":"Processamento Digital de Sinais II","t":"T60","prof":"Fabiano Tondello Castoldi","ob":null,"m":[[1,13.5,15.5,"A3-107 (Lab. de Eletrônica)"],[3,15.5,17.5,"A3-107 (Lab. de Eletrônica)"]],"k":"AL0425|T60"},{"code":"AL0326","name":"Resolução de Problemas I","t":"T10","prof":"Anielle Severo Lisboa de Andrade, Maicon Bernardino da Silveira","ob":null,"m":[[0,18.5,20.5,"A1-302 (Lab. de Informática 3)"],[0,20.5,22.5,"A1-302 (Lab. de Informática 3)"],[5,8.5,10.5,"EaD"],[5,10.5,12.5,"EaD"]],"k":"AL0326|T10"},{"code":"AL0337","name":"Resolução de Problemas III","t":"T10","prof":"Paulo Silas Severo de Souza, Silvio Ereno Quincozes","ob":null,"m":[[0,18.5,20.5,"A1-202 (Lab. de Informática 4)"],[0,20.5,22.5,"A1-202 (Lab. de Informática 4)"],[5,8.5,10.5,"EaD"],[5,10.5,12.5,"EaD"]],"k":"AL0337|T10"},{"code":"AL0346","name":"Resolução de Problemas V","t":"T10","prof":"Fábio Paulo Basso, Gilleanes Thorwald Araujo Guedes","ob":null,"m":[[0,18.5,20.5,"A1-102 (Lab. de Informática 5)"],[0,20.5,22.5,"A1-102 (Lab. de Informática 5)"],[5,8.5,10.5,"EaD"],[5,10.5,12.5,"EaD"]],"k":"AL0346|T10"},{"code":"","name":"Tendencias em Engenharia de Software Centrada No Humano","t":"T10;70","prof":"Anielle Severo Lisboa de Andrade","ob":null,"m":[[4,8.5,12.5,"EaD"]],"k":"Tendencias em Engenharia de Software Centrada No Humano|T10;70"},{"code":"AL5149","name":"Topicos Especiais em Análise de Imagens","t":"T52","prof":"Eliezer Soares Flores","ob":null,"m":[[3,14.5,18.5,"A1-209 (Lab. de Informática - PPGs)"]],"k":"AL5149|T52"},{"code":"AL5126","name":"Topicos em Engenharia de Requisitos","t":"T10;70","prof":"Gilleanes Thorwald Araujo Guedes","ob":null,"m":[[1,18.5,20.5,"A1-211 (Sala de Aula)"],[3,20.5,22.5,"A1-211 (Sala de Aula)"]],"k":"AL5126|T10;70"}];
+const DN=["Seg","Ter","Qua","Qui","Sex","Sáb"];
+const hm=x=>`${String(Math.floor(x)).padStart(2,"0")}:${x%1?"30":"00"}`;
+const offH=o=>o.ob?BY[o.ob].h:(CAT.find(c=>c.code===o.code)||{hours:60}).hours;
+const offName=o=>o.ob?BY[o.ob].name:(CAT.find(c=>c.code===o.code)||{name:titulo(o.name)}).name;
+const offAx=o=>o.ob?BY[o.ob].ax:"E";
+const turmaLbl=o=>o.t.replace(/;/g,"/");
+function horSel(){return (S.hor||[]).map(k=>HOR.find(o=>o.k===k)).filter(Boolean)}
+function clashes(sel){const out=[];for(let i=0;i<sel.length;i++)for(let j=i+1;j<sel.length;j++)for(const a of sel[i].m)for(const b of sel[j].m)if(a[0]===b[0]&&a[1]<b[2]&&b[1]<a[2])out.push([sel[i],sel[j],a[0],Math.max(a[1],b[1]),Math.min(a[2],b[2])]);return out}
+function hasClash(o,sel){return sel.some(x=>x.k!==o.k&&(x.ob?x.ob!==o.ob:x.code!==o.code||x.name!==o.name)&&x.m.some(a=>o.m.some(b=>a[0]===b[0]&&a[1]<b[2]&&b[1]<a[2])))}
+function renderHor(){
+ const sel=horSel(),cl=clashes(sel),q=norm($("hQ").value||"");
+ const need=C.filter(c=>S.st[c.id]!=="done"&&S.st[c.id]!=="cur");
+ const by={};HOR.forEach(o=>{const g=o.ob||("cc:"+(o.code||o.name));(by[g]=by[g]||[]).push(o)});
+ const card=(g,list)=>{const o0=list[0],name=offName(o0),h=offH(o0);
+  if(q&&!norm(name+" "+(o0.code||"")).includes(q))return "";
+  const hist=o0.ob&&S.hist[o0.ob];
+  return `<div class="hc"><div class="hc__n">${esc(name)}<span>${esc(o0.code||"sem código")} · ${h} h</span></div>${hist&&hist.fail?`<div class="hc__w">Já reprovou ${hist.fail}×</div>`:""}<div class="ht">${list.map(o=>{const on=sel.some(x=>x.k===o.k),x=!on&&hasClash(o,sel);return `<button type="button" data-hk="${esc(o.k)}" aria-pressed="${on}" class="${x?"clash":""}">Turma ${esc(turmaLbl(o))} · ${o.m.map(m=>`${DN[m[0]]} ${hm(m[1])}–${hm(m[2])}`).join(", ")}<small>${esc(o.prof)}${o.m.some(m=>/EaD/.test(m[3]))?" · parte EaD":""}${x?" · choca com o que você escolheu":""}</small></button>`}).join("")}</div></div>`};
+ const obNeed=need.filter(c=>by[c.id]).map(c=>card(c.id,by[c.id])).join("");
+ const none=need.filter(c=>!by[c.id]&&!q);
+ const cc=Object.entries(by).filter(([g])=>g.startsWith("cc:")).sort((a,b)=>offName(a[1][0]).localeCompare(offName(b[1][0]))).map(([g,l])=>card(g,l)).join("");
+ const done=C.filter(c=>(S.st[c.id]==="done"||S.st[c.id]==="cur")&&by[c.id]).map(c=>card(c.id,by[c.id])).join("");
+ $("hList").innerHTML=`<div class="hg"><h3>Obrigatórias que faltam e têm turma</h3>${obNeed||'<p class="note">Nenhuma.</p>'}</div>
+  ${none.length?`<p class="note" style="margin:0"><b>Sem turma em 2027/1:</b> ${none.map(c=>esc(c.name)).join(", ")}.</p>`:""}
+  <details class="hg"${q||sel.some(o=>!o.ob)?" open":""}><summary>CCCGs e outras com turma em 2027/1</summary>${cc||'<p class="note">Nada encontrado.</p>'}</details>
+  ${done&&q?`<div class="hg"><h3>Já concluídas</h3>${done}</div>`:""}`;
+ const tot=sel.reduce((a,o)=>a+offH(o),0);
+ $("hSum").innerHTML=`<b>${fmt(tot)} h</b><span>${sel.length} disciplina${sel.length===1?"":"s"} · ${fmt(tot/15)} créditos</span>${cl.length?`<span class="bad">${cl.length} choque${cl.length>1?"s":""}: ${cl.map(([a,b,d,s,e])=>`${esc(offName(a))} × ${esc(offName(b))} (${DN[d]} ${hm(s)})`).join("; ")}</span>`:sel.length?'<span class="ok">Sem choque de horário</span>':""}${tot>540?'<span class="bad">Acima de 540 h</span>':""}`;
+ let lo=18.5,hi=22.5;sel.forEach(o=>o.m.forEach(m=>{lo=Math.min(lo,Math.floor(m[1]-0.5)+0.5);hi=Math.max(hi,m[2])}));
+ const PX=46,H=(hi-lo)*PX;
+ const xk=new Set();cl.forEach(([a,b,d,s])=>{xk.add(a.k+"|"+d+"|"+s);xk.add(b.k+"|"+d+"|"+s)});
+ let w=`<div class="wk__h"></div>${DN.map(d=>`<div class="wk__h">${d}</div>`).join("")}<div style="position:relative;height:${H}px">${Array.from({length:hi-lo},(_,i)=>`<div class="wk__t" style="position:absolute;top:${i*PX}px;right:0;left:0">${hm(lo+i)}</div>`).join("")}</div>`;
+ for(let d=0;d<6;d++){
+  const bl=[];sel.forEach(o=>o.m.forEach(m=>{if(m[0]===d)bl.push([o,m])}));
+  w+=`<div class="wk__c" style="height:${H}px">${Array.from({length:hi-lo},(_,i)=>`<i style="top:${i*PX}px"></i>`).join("")}${bl.map(([o,m],i)=>{const x=cl.some(c=>c[2]===d&&((c[0].k===o.k||c[1].k===o.k)&&m[1]<c[4]&&c[3]<m[2]));const second=x&&bl.some(([o2,m2],j)=>j<i&&m2[1]<m[2]&&m[1]<m2[2]);return `<div class="blk${x?" x":""}${second?" x2":""}" style="top:${(m[1]-lo)*PX+2}px;height:${(m[2]-m[1])*PX-4}px;--c:var(--${offAx(o)});--k:var(--${offAx(o)}k)" title="${esc(offName(o))} · ${hm(m[1])}–${hm(m[2])} · ${esc(m[3])}"><b>${esc(offName(o))}</b>${hm(m[1])}–${hm(m[2])}<br>${esc(m[3].replace(/ \(.*\)/,""))}</div>`}).join("")}</div>`;
+ }
+ $("hWeek").innerHTML=w;
+}
+$("hQ").addEventListener("input",renderHor);
+$("hList").addEventListener("click",e=>{const b=e.target.closest("[data-hk]");if(!b)return;const k=b.dataset.hk,o=HOR.find(x=>x.k===k);
+ let h=(S.hor||[]).filter(x=>x!==k);
+ if(b.getAttribute("aria-pressed")!=="true"){h=h.filter(x=>{const p=HOR.find(y=>y.k===x);return !p||!(o.ob?p.ob===o.ob:(!p.ob&&p.code===o.code&&p.name===o.name))});h.push(k)}
+ S.hor=h;$("hMsg").textContent="";commit()});
+$("hClear").addEventListener("click",()=>{S.hor=[];S.horLock=false;commit()});
+$("hUse").addEventListener("click",()=>{const sel=horSel();if(!sel.length){$("hMsg").textContent="Escolha ao menos uma turma.";return}
+ let n=0;sel.forEach(o=>{if(o.ob){if(S.st[o.ob]!=="done"){S.st[o.ob]="plan";S.planOv[o.ob]="2027/1";n++}}else{const code=o.code||"",name=offName(o);let c=S.cccg.find(x=>(code&&x.code===code)||x.name===name);if(!c){const ct=CAT.find(x=>x.code===code);c={code,name,hours:offH(o),ext:ct?ct.ext:0,st:"plan"};S.cccg.push(c)}if(c.st==="plan"){S.planOv["cc:"+(c.code||c.name)]="2027/1";n++}}});
+ S.horLock=true;commit();$("hMsg").textContent=`${n} disciplina${n===1?"":"s"} marcada${n===1?"":"s"} como planejada${n===1?"":"s"} para 2027/1. O plano de formatura agora usa este horário em 2027/1: o que ficou de fora vai para os semestres seguintes.`});
+$("hCopy").addEventListener("click",async()=>{const sel=horSel();const L=["Meu horário 2027/1 · Ciência da Computação UNIPAMPA",""];
+ for(let d=0;d<6;d++){const xs=[];sel.forEach(o=>o.m.forEach(m=>{if(m[0]===d)xs.push([m[1],`${hm(m[1])}–${hm(m[2])} ${offName(o)} (turma ${turmaLbl(o)}, ${m[3]})`])}));if(xs.length)L.push(`${DN[d]}: ${xs.sort((a,b)=>a[0]-b[0]).map(x=>x[1]).join("; ")}`)}
+ const cl=clashes(sel);if(cl.length)L.push("","Choques: "+cl.map(([a,b,d,s])=>`${offName(a)} × ${offName(b)} (${DN[d]} ${hm(s)})`).join("; "));
+ try{await navigator.clipboard.writeText(L.join("\n"));toast("Horário copiado.")}catch(e){toast("Não foi possível copiar aqui.")}});
 
 /* ---------- persistência ---------- */
 function save(){
@@ -759,6 +859,7 @@ $("btnPaste").addEventListener("click",()=>{const v=$("paste").value;if(v.trim()
 
 /* ---------- início ---------- */
 S=load()||(PERSONAL?res262(Object.assign(fromParsed(SAMPLE,"Carregado do seu histórico de 01/12/2026, com o resultado de 2026/2 que você informou."),{aceQ:{...MINE}})):blank());
+if(PERSONAL&&!S.hor.length&&!S.patches?.includes("hor1")){S.hor=[...HOR_MINE]}S.patches=S.patches||[];if(!S.patches.includes("hor1"))S.patches.push("hor1");
 renderLegend();render();cloud();
 }
 </script>
