@@ -162,6 +162,8 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .blk.x2{left:50%}
 @media(max-width:900px){.hor{grid-template-columns:minmax(0,1fr)}.hor__pick{max-height:none}.hor__week{order:-1}}
 .hg summary{cursor:pointer;font-weight:700;color:var(--mute);min-height:44px;display:flex;align-items:center;font-size:15px}
+.pre{display:grid;gap:8px}.pre button{text-align:left;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;min-height:48px;font-size:14px}
+.pre button b{display:block;font-size:15px}.pre button[aria-pressed=true]{border-color:var(--Fk);box-shadow:inset 0 0 0 1px var(--Fk)}
 .fctl{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0 18px}.fctl label{min-width:180px}
 .terms{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:14px}
 .term{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
@@ -241,6 +243,7 @@ footer{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
   <p class="note" style="max-width:75ch">Escolha a turma de cada disciplina e veja a semana montada. Choques de horário aparecem em vermelho. Dados da grade de horários versão 05 do campus Alegrete; confira a versão final antes da matrícula.</p>
   <div class="hor">
    <div class="hor__pick">
+    <div id="hPre"></div>
     <label>Buscar disciplina<input id="hQ" type="search" placeholder="Nome ou código" autocomplete="off"></label>
     <div id="hList"></div>
    </div>
@@ -447,7 +450,8 @@ const res262=s=>{s.patches=s.patches||[];if(s.patches.includes("r2026-2"))return
  delete s.st.cg;const h=s.hist.cg=s.hist.cg||{fail:0,tr:0,grade:null,period:""};h.fail=(h.fail||0)+1;h.period="2026/2";
  s.cccg.forEach(c=>{if(c.st==="cur")c.st="done"});s.updated=Date.now();return s};
 const HOR_MINE=["AL0507|T70","AL0009|T70","AL0050|T70","AL0350|T70"];
-const migrate=raw=>{const s=Object.assign(blank(),raw);if(!PERSONAL)return s;if(!raw.hor)s.hor=[...HOR_MINE];if(!raw.aceQ)s.aceQ={...MINE};return res262(s)};
+const hor2=s=>{s.patches=s.patches||[];if(s.patches.includes("hor2"))return s;s.patches.push("hor2");if([...(s.hor||[])].sort().join()===[...HOR_MINE].sort().join()){s.hor=[...PRESETS[0].k];Object.assign(s.planOv,PRESETS[0].ov)}return s};
+const migrate=raw=>{const s=Object.assign(blank(),raw);if(!PERSONAL)return s;if(!raw.hor)s.hor=[...HOR_MINE];hor2(s);if(!raw.aceQ)s.aceQ={...MINE};return res262(s)};
 
 /* ---------- importação ---------- */
 function fromParsed(p, label){
@@ -606,7 +610,7 @@ function planCompute(target=S.target,capIn=S.cap,useOv=true){
  const pend=C.filter(c=>!passed(c.id)),pset=new Set(pend.map(c=>c.id));
  const load=Object.fromEntries(terms.map(k=>[k,0])),at={},items=Object.fromEntries(terms.map(k=>[k,[]])),later=[];
  const order=[...pend].sort((a,b)=>chainLen(b.id,pset)-chainLen(a.id,pset)||(ANY.has(a.id)?1:0)-(ANY.has(b.id)?1:0)||a.sem-b.sem);
- const parityOk0=(c,k)=>ANY.has(c.id)||(c.sem%2===1)===odd(k);
+ const parityOk0=(c,k)=>ANY.has(c.id)||(c.sem%2===1)===odd(k)||(c.id==="poo"&&!odd(k));
  const lockOn=S.horLock&&(S.hor||[]).length,lockSet=new Set((S.hor||[]).map(k=>(HOR.find(o=>o.k===k)||{}).ob).filter(Boolean));
  const parityOk=(c,k)=>parityOk0(c,k)&&!(lockOn&&k==="2027/1"&&!lockSet.has(c.id));
  for(const c of order){
@@ -624,6 +628,7 @@ function planCompute(target=S.target,capIn=S.cap,useOv=true){
   const h=S.hist[c.id],n=[];
   if(h&&h.fail)n.push(`Já reprovou ${h.fail}×`);
   if(c.id==="tcc1")n.push("Exige 1.600 h integralizadas e orientador");
+  if(c.id==="poo"&&k!=="depois"&&!odd(k))n.push("Pela POO da Engenharia de Software (AL0330, 90 h), com pedido de aproveitamento");
   (k==="depois"?later:items[k]).push({kind:"ob",id:c.id,name:c.name,h:c.h,ax:c.ax,w,n});
  }
  S.cccg.filter(x=>x.st==="plan").forEach(x=>{const key="cc:"+(x.code||x.name);let k=OV[key];if(!k||(k!=="depois"&&!terms.includes(k)))k=[...terms].sort((a,b)=>load[a]-load[b])[0];const it={kind:"cc",key,name:x.name,h:x.hours,ax:"E",w:[],n:x.ext?[`${x.ext} h de extensão`]:[]};if(k==="depois")later.push(it);else{load[k]+=x.hours;items[k].push(it)}});
@@ -737,6 +742,7 @@ function horSel(){return (S.hor||[]).map(k=>HOR.find(o=>o.k===k)).filter(Boolean
 function clashes(sel){const out=[];for(let i=0;i<sel.length;i++)for(let j=i+1;j<sel.length;j++)for(const a of sel[i].m)for(const b of sel[j].m)if(a[0]===b[0]&&a[1]<b[2]&&b[1]<a[2])out.push([sel[i],sel[j],a[0],Math.max(a[1],b[1]),Math.min(a[2],b[2])]);return out}
 function hasClash(o,sel){return sel.some(x=>x.k!==o.k&&(x.ob?x.ob!==o.ob:x.code!==o.code||x.name!==o.name)&&x.m.some(a=>o.m.some(b=>a[0]===b[0]&&a[1]<b[2]&&b[1]<a[2])))}
 function renderHor(){
+ renderPre();
  const sel=horSel(),cl=clashes(sel),q=norm($("hQ").value||"");
  const need=C.filter(c=>S.st[c.id]!=="done"&&S.st[c.id]!=="cur");
  const by={};HOR.forEach(o=>{const g=o.ob||("cc:"+(o.code||o.name));(by[g]=by[g]||[]).push(o)});
@@ -764,6 +770,17 @@ function renderHor(){
  }
  $("hWeek").innerHTML=w;
 }
+
+const PRESETS=PERSONAL?[
+ {id:"sug",t:"Sugestão: 420 h, POO fica para 2027/2",d:"Estruturas de Dados II, Linguagens Formais, Lógica Matemática (turma ES), Resolução de Problemas I e TCC I. Quinta livre. POO vai para a turma de Engenharia de Software em 2027/2.",k:["AL0507|T70","AL0336|T70","AL0324|T10","AL0326|T10","AL0350|T70"],ov:{poo:"2027/2"}},
+ {id:"alt",t:"Alternativa: 420 h, com POO e Álgebra Linear",d:"Estruturas de Dados II, Álgebra Linear, POO, Resolução de Problemas I e TCC I. Linguagens Formais e Lógica ficam de fora.",k:["AL0507|T70","AL0009|T70","AL0050|T70","AL0326|T10","AL0350|T70"],ov:{}}
+]:[];
+function renderPre(){
+ if(!PRESETS.length){$("hPre").innerHTML="";return}
+ const cur=[...(S.hor||[])].sort().join();
+ $("hPre").innerHTML=`<div class="pre">${PRESETS.map(p=>`<button type="button" data-pre="${p.id}" aria-pressed="${[...p.k].sort().join()===cur}"><b>${esc(p.t)}</b>${esc(p.d)}</button>`).join("")}</div>`;
+}
+$("hPre").addEventListener("click",e=>{const b=e.target.closest("[data-pre]");if(!b)return;const p=PRESETS.find(x=>x.id===b.dataset.pre);S.hor=[...p.k];Object.assign(S.planOv,p.ov);$("hMsg").textContent="";commit()});
 $("hQ").addEventListener("input",renderHor);
 $("hList").addEventListener("click",e=>{const b=e.target.closest("[data-hk]");if(!b)return;const k=b.dataset.hk,o=HOR.find(x=>x.k===k);
  let h=(S.hor||[]).filter(x=>x!==k);
@@ -860,6 +877,7 @@ $("btnPaste").addEventListener("click",()=>{const v=$("paste").value;if(v.trim()
 /* ---------- início ---------- */
 S=load()||(PERSONAL?res262(Object.assign(fromParsed(SAMPLE,"Carregado do seu histórico de 01/12/2026, com o resultado de 2026/2 que você informou."),{aceQ:{...MINE}})):blank());
 if(PERSONAL&&!S.hor.length&&!S.patches?.includes("hor1")){S.hor=[...HOR_MINE]}S.patches=S.patches||[];if(!S.patches.includes("hor1"))S.patches.push("hor1");
+if(PERSONAL)hor2(S);
 renderLegend();render();cloud();
 }
 </script>
