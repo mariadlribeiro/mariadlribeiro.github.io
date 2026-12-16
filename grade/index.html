@@ -450,8 +450,10 @@ const res262=s=>{s.patches=s.patches||[];if(s.patches.includes("r2026-2"))return
  delete s.st.cg;const h=s.hist.cg=s.hist.cg||{fail:0,tr:0,grade:null,period:""};h.fail=(h.fail||0)+1;h.period="2026/2";
  s.cccg.forEach(c=>{if(c.st==="cur")c.st="done"});s.updated=Date.now();return s};
 const HOR_MINE=["AL0507|T70","AL0009|T70","AL0050|T70","AL0350|T70"];
+const OLD_SUG=["AL0507|T70","AL0336|T70","AL0324|T10","AL0326|T10","AL0350|T70"];
+const geo1=s=>{s.patches=s.patches||[];if(s.patches.includes("geo1"))return s;s.patches.push("geo1");if(!s.hor.includes("AL0002|T20;60")&&!s.hor.includes("AL0002|T30;80")&&OLD_SUG.every(k=>s.hor.includes(k)))s.hor.push("AL0002|T20;60");s.planOv.geo="2027/1";return s};
 const hor2=s=>{s.patches=s.patches||[];if(s.patches.includes("hor2"))return s;s.patches.push("hor2");if([...(s.hor||[])].sort().join()===[...HOR_MINE].sort().join()){s.hor=[...PRESETS[0].k];Object.assign(s.planOv,PRESETS[0].ov)}return s};
-const migrate=raw=>{const s=Object.assign(blank(),raw);if(!PERSONAL)return s;if(!raw.hor)s.hor=[...HOR_MINE];hor2(s);if(!raw.aceQ)s.aceQ={...MINE};return res262(s)};
+const migrate=raw=>{const s=Object.assign(blank(),raw);if(!PERSONAL)return s;if(!raw.hor)s.hor=[...HOR_MINE];hor2(s);geo1(s);if(!raw.aceQ)s.aceQ={...MINE};return res262(s)};
 
 /* ---------- importação ---------- */
 function fromParsed(p, label){
@@ -615,13 +617,14 @@ function planCompute(target=S.target,capIn=S.cap,useOv=true){
  const parityOk=(c,k)=>parityOk0(c,k)&&!(lockOn&&k==="2027/1"&&!lockSet.has(c.id));
  for(const c of order){
   const minI=Math.max(-1,...c.req.filter(r=>pset.has(r)).map(r=>at[r]===undefined?99:terms.indexOf(at[r])));
-  let k=OV[c.id];
+  const fixed=lockOn&&lockSet.has(c.id)&&terms.includes("2027/1");
+  let k=fixed?"2027/1":OV[c.id];
   if(k&&k!=="depois"&&!terms.includes(k))k=null;
   if(!k){k=terms.find((x,i)=>i>minI&&parityOk(c,x)&&load[x]+c.h<=cap)||null;if(!k)k=terms.find((x,i)=>i>minI&&parityOk(c,x)&&load[x]+c.h<=540)||"depois"}
   const w=[];
   if(k!=="depois"){
    at[c.id]=k;load[k]+=c.h;
-   if(!parityOk(c,k))w.push(`Costuma ter turma no ${c.sem%2?"1º":"2º"} semestre do ano; confirme a oferta.`);
+   if(!fixed&&!parityOk(c,k))w.push(`Costuma ter turma no ${c.sem%2?"1º":"2º"} semestre do ano; confirme a oferta.`);
    const bad=c.req.filter(r=>pset.has(r)&&!(at[r]&&terms.indexOf(at[r])<terms.indexOf(k)));
    if(bad.length)w.push(`Precisa de ${bad.map(r=>BY[r].name).join(" e ")} aprovada antes.`);
   }
@@ -772,7 +775,7 @@ function renderHor(){
 }
 
 const PRESETS=PERSONAL?[
- {id:"sug",t:"Sugestão: 420 h, POO fica para 2027/2",d:"Estruturas de Dados II, Linguagens Formais, Lógica Matemática (turma ES), Resolução de Problemas I e TCC I. Quinta livre. POO vai para a turma de Engenharia de Software em 2027/2.",k:["AL0507|T70","AL0336|T70","AL0324|T10","AL0326|T10","AL0350|T70"],ov:{poo:"2027/2"}},
+ {id:"sug",t:"Sugestão: 480 h, POO fica para 2027/2",d:"Estruturas de Dados II, Linguagens Formais, Lógica Matemática (turma ES), Geometria Analítica (qua e sex à tarde), Resolução de Problemas I e TCC I. Quinta livre. POO vai para a turma de Engenharia de Software em 2027/2.",k:["AL0507|T70","AL0336|T70","AL0324|T10","AL0326|T10","AL0350|T70","AL0002|T20;60"],ov:{poo:"2027/2",geo:"2027/1"}},
  {id:"alt",t:"Alternativa: 420 h, com POO e Álgebra Linear",d:"Estruturas de Dados II, Álgebra Linear, POO, Resolução de Problemas I e TCC I. Linguagens Formais e Lógica ficam de fora.",k:["AL0507|T70","AL0009|T70","AL0050|T70","AL0326|T10","AL0350|T70"],ov:{}}
 ]:[];
 function renderPre(){
@@ -877,7 +880,7 @@ $("btnPaste").addEventListener("click",()=>{const v=$("paste").value;if(v.trim()
 /* ---------- início ---------- */
 S=load()||(PERSONAL?res262(Object.assign(fromParsed(SAMPLE,"Carregado do seu histórico de 01/12/2026, com o resultado de 2026/2 que você informou."),{aceQ:{...MINE}})):blank());
 if(PERSONAL&&!S.hor.length&&!S.patches?.includes("hor1")){S.hor=[...HOR_MINE]}S.patches=S.patches||[];if(!S.patches.includes("hor1"))S.patches.push("hor1");
-if(PERSONAL)hor2(S);
+if(PERSONAL){hor2(S);geo1(S)}
 renderLegend();render();cloud();
 }
 </script>
